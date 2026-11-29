@@ -8,7 +8,9 @@ import Quickshell.Io
 // through the quickshell-rgb helper (scripts/rgb.py): plain colours, per-LED effects, off, on every
 // device at once. A choice is recorded for the engine (quickshell-rgb.service), which draws it and
 // reapplies it when the server restarts; every helper run prints the state after it, so a click and a
-// read are one process.
+// read are one process. The desk strip (Home Assistant) follows the look as one colour, or takes on,
+// off or one of its scenes on its own; the engine sends it, so while that's pending the state is
+// read again every 1.5 s, for 30 s at most.
 Singleton {
     id: root
 
@@ -25,6 +27,10 @@ Singleton {
     // The chosen look's id ("" for none).
     property string current: ""
     property string error: ""
+    // { name, available, on, effect, effects: [str], choice: "" | "on" | "off" | "scene:NAME",
+    //   pending, error }, or null before the engine first read it.
+    property var strip: null
+    property int stripPolls: 0
     property string pending: ""
 
     function refresh() {
@@ -32,7 +38,15 @@ Singleton {
     }
 
     function choose(id: string) {
+        stripPolls = 0;
         run(id, ["quickshell-rgb", "set", id]);
+    }
+
+    // "follow", "on", "off", or a scene's name.
+    function chooseStrip(choice: string) {
+        stripPolls = 0;
+        const args = ["follow", "on", "off"].includes(choice) ? [choice] : ["scene", choice];
+        run(`strip:${choice}`, ["quickshell-rgb", "strip", ...args]);
     }
 
     // One helper at a time; a choice asked for while one runs replaces any other waiting, and a
@@ -68,10 +82,21 @@ Singleton {
         looks = reading.looks;
         current = reading.look;
         error = reading.error;
+        strip = reading.strip;
         pending = "";
     }
 
     Component.onCompleted: refresh()
+
+    Timer {
+        interval: 1500
+        repeat: true
+        running: root.strip !== null && root.strip.pending && root.stripPolls < 20
+        onTriggered: {
+            root.stripPolls += 1;
+            root.refresh();
+        }
+    }
 
     Process {
         id: helper

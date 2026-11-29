@@ -1,8 +1,10 @@
 # OpenRGB lighting for the control panel (services/Lighting.qml), as a client
-# of the system's OpenRGB SDK server (hosts/common/desktop/rgb.nix).
+# of the system's OpenRGB SDK server (hosts/common/desktop/rgb.nix), plus the
+# desk strip through Home Assistant.
 #
 #   quickshell-rgb status       the lights and the looks, as JSON
 #   quickshell-rgb set LOOK     a look below, or color:RRGGBB
+#   quickshell-rgb strip CHOICE the desk strip: follow, on, off, scene NAME
 #   quickshell-rgb serve        the engine (quickshell-rgb.service)
 #
 # Only Direct mode reaches atlas's hardware: the Aura and NZXT Hue 2
@@ -16,6 +18,17 @@
 # position; stock VIA firmware takes one colour for the board (the look's at
 # the case's middle), RAM only (VIA set, never save).
 #
+# The Secretlab MAGRGB desk strip (Nanoleaf, over Bluetooth through hermes)
+# is a Home Assistant light: one colour or one of its scenes, far too slow
+# for frames. It follows the case's look (the look's paired scene,
+# STRIP_SCENES, else its colour) unless on, off or a scene was chosen for it
+# alone; a new look puts it back to following. A thread of the engine sends
+# each change once the light answers, and reads it every few seconds into
+# strip.json.
+# Its token is in the keyring:
+#   secret-tool store --label="Home Assistant (quickshell-rgb)" \
+#       service hass.hera.ac
+#
 # `status` prints one JSON object:
 #   {"running": bool,      the server answered
 #    "engine": bool,       quickshell-rgb.service is running
@@ -23,6 +36,13 @@
 #    "look": str,          the chosen look's id ("" for none)
 #    "looks": [{"id", "name", "kind": "color"|"effect"|"off",
 #               "colors": ["#rrggbb", …]}],   its swatch
+#    "strip": {"name", "available", "on",
+#              "effect": str,      its scene ("" for a colour)
+#              "effects": [str],   its scenes
+#              "choice": str,      "" (following), "on", "off", "scene:NAME"
+#              "pending": bool,    the choice isn't on the strip yet
+#              "error": str}
+#             | null,      before the engine first read it
 #    "error": str}         "" unless something failed
 
 import colorsys
@@ -36,15 +56,18 @@ import select
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
+import requests
 from openrgb import OpenRGBClient
 from openrgb.utils import RGBColor
 
 STATE = Path(os.environ.get("XDG_STATE_HOME",
                             Path.home() / ".local/state")) / "quickshell-rgb"
 LOOK_FILE = STATE / "look.json"
+STRIP_FILE = STATE / "strip.json"
 # Moving looks redraw at this rate; unchanged devices aren't sent to (the
 # server writes every frame to hardware, the RAM over SMBus).
 FPS = 20
@@ -181,6 +204,27 @@ LOOKS = [
 ]
 BY_ID = {look[0]: look for look in LOOKS}
 
+HASS_URL = "https://hass.hera.ac"
+STRIP = "light.desk_strip"
+HASS_TIMEOUT = 15
+STRIP_POLL = 10  # seconds between readings of the light
+STRIP_RETRY = 5  # after a failed request
+# Each look's scene on the strip, by name: the strip's own, or one in the
+# nanoleaf_ble library in Home Assistant (made with nanoleaf_ble.create_scene
+# from the look's palette; it plays without taking one of the strip's 12
+# slots). Pair any scene, a colour's too; an unpaired look shows as its
+# swatch's first colour.
+STRIP_SCENES = {
+    "aurora": "Aurora",
+    "hearth": "Hearth",
+    "tide": "Tide",
+    "synthwave": "Synthwave",
+    "sunset": "Sunset",
+    "breathe": "Gilt breathing",
+    "rainbow": "Rainbow",
+    "spectrum": "Spectrum",
+}
+
 
 def resolve(look_id):
     """The look's (draw, moving), or None for no look."""
@@ -192,18 +236,144 @@ def resolve(look_id):
     return None
 
 
-def read_look():
+def read_choice():
+    """(look, strip): the case's look, and the strip's own choice ("" to
+    follow the look, "on", "off" or "scene:NAME")."""
     try:
-        return json.loads(LOOK_FILE.read_text()).get("look", "")
-    except (OSError, ValueError):
-        return ""
+        data = json.loads(LOOK_FILE.read_text())
+        return data.get("look", ""), data.get("strip", "")
+    except (OSError, ValueError, AttributeError):
+        return "", ""
 
 
-def write_look(look_id):
+def write_json(path, data):
     STATE.mkdir(parents=True, exist_ok=True)
-    tmp = LOOK_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"look": look_id}))
-    tmp.replace(LOOK_FILE)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data))
+    tmp.replace(path)
+
+
+def write_choice(look_id, strip):
+    write_json(LOOK_FILE, {"look": look_id, "strip": strip})
+
+
+def strip_wants(look_id, choice):
+    """The strip's [service, data] for the choice, or None to leave it."""
+    if choice == "off" or (choice == "" and look_id == "off"):
+        return ["turn_off", {}]
+    if choice == "on":
+        return ["turn_on", {}]
+    if choice.startswith("scene:"):
+        return ["turn_on", {"effect": choice.removeprefix("scene:")}]
+    if choice != "":
+        return None
+    if look_id in STRIP_SCENES:
+        return ["turn_on", {"effect": STRIP_SCENES[look_id]}]
+    match = re.fullmatch(r"color:([0-9a-f]{6})", look_id)
+    if match:
+        hex_ = match.group(1)
+    elif look_id in BY_ID and BY_ID[look_id][3]:
+        hex_ = BY_ID[look_id][3][0]
+    else:
+        return None
+    return ["turn_on", {"rgb_color": [round(v * 255) for v in rgb(hex_)]}]
+
+
+class StripError(Exception):
+    pass
+
+
+def hass_token():
+    try:
+        proc = subprocess.run(
+            ["secret-tool", "lookup", "service", "hass.hera.ac"],
+            capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        raise StripError("Couldn't read the Home Assistant token "
+                         "(secret-tool).")
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise StripError("No Home Assistant token in the keyring "
+                         "(secret-tool, service hass.hera.ac).")
+    return proc.stdout.strip()
+
+
+class Hass:
+    """Home Assistant's REST API, the token read once it's needed."""
+
+    def __init__(self):
+        self.session = requests.Session()
+        self.token = None
+
+    def request(self, method, path, body=None):
+        if self.token is None:
+            self.token = hass_token()
+        try:
+            response = self.session.request(
+                method, HASS_URL + path, json=body, timeout=HASS_TIMEOUT,
+                headers={"Authorization": f"Bearer {self.token}"})
+        except requests.RequestException:
+            raise StripError("Home Assistant isn't answering.")
+        if response.status_code == 401:
+            self.token = None
+            raise StripError("Home Assistant refused the token in the "
+                             "keyring.")
+        if not response.ok:
+            raise StripError(f"Home Assistant answered "
+                             f"{response.status_code}: "
+                             f"{response.text.strip()[:160]}")
+        return response.json()
+
+
+def read_strip(hass, light):
+    state = hass.request("GET", f"/api/states/{STRIP}")
+    attributes = state.get("attributes", {})
+    return {
+        "name": attributes.get("friendly_name") or "Desk strip",
+        "available": state.get("state") in ("on", "off"),
+        "on": state.get("state") == "on",
+        "effect": attributes.get("effect") or "",
+        # An unavailable light lists none: keep the last.
+        "effects": attributes.get("effect_list") or light.get("effects", []),
+    }
+
+
+def strip_worker():
+    """The desk strip's side of the engine, a thread of `serve`: sends the
+    choice once the light answers, and keeps strip.json for `status`."""
+    hass = Hass()
+    try:
+        light = json.loads(STRIP_FILE.read_text())
+    except (OSError, ValueError):
+        light = {}
+    # The first run sends nothing: the strip keeps what it shows until the
+    # next choice.
+    if "applied" not in light:
+        light["applied"] = strip_wants(*read_choice())
+    written, next_read, retry_at = None, 0.0, 0.0
+    while True:
+        now = time.monotonic()
+        want = strip_wants(*read_choice())
+        try:
+            if want is not None and want != light["applied"] and \
+                    light.get("available") and now >= retry_at:
+                service, data = want
+                hass.request("POST", f"/api/services/light/{service}",
+                             {"entity_id": STRIP, **data})
+                light["applied"] = want
+                next_read = 0.0
+            if now >= next_read:
+                next_read = now + STRIP_POLL
+                light.update(read_strip(hass, light))
+            light["error"] = ""
+        except Exception as e:
+            light["error"] = str(e) if isinstance(e, StripError) else \
+                f"Home Assistant: {e}"
+            retry_at = now + STRIP_RETRY
+            next_read = min(next_read, retry_at)
+        if light != written:
+            write_json(STRIP_FILE, light)
+            written = dict(light)
+        time.sleep(0.5)
 
 
 def layout(client):
@@ -397,6 +567,7 @@ def connect():
 
 def serve():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    threading.Thread(target=strip_worker, daemon=True).start()
     # OpenRGB and keyboards come and go: each is retried every few seconds
     # while missing; the look applies to whatever is present.
     client, lights = None, []
@@ -439,7 +610,7 @@ def run(client, lights, keyboards):
                         keyboards[node] = Keyboard(node, name, ids)
                     except (OSError, TypeError):
                         pass
-        look_id = read_look()
+        look_id = read_choice()[0]
         if look_id != current:
             current, started, drawn = look_id, now, False
             sent.clear()
@@ -477,15 +648,32 @@ def engine_running():
 
 
 def status(error=""):
+    look_id, choice = read_choice()
     result = {
         "running": False,
         "engine": engine_running(),
         "devices": [],
-        "look": read_look(),
+        "look": look_id,
         "looks": [{"id": i, "name": n, "kind": k, "colors": c}
                   for i, n, k, c, _, _ in LOOKS],
+        "strip": None,
         "error": error,
     }
+    try:
+        light = json.loads(STRIP_FILE.read_text())
+        want = strip_wants(look_id, choice)
+        result["strip"] = {
+            "name": light.get("name", "Desk strip"),
+            "available": light.get("available", False),
+            "on": light.get("on", False),
+            "effect": light.get("effect", ""),
+            "effects": light.get("effects", []),
+            "choice": choice,
+            "pending": want is not None and want != light.get("applied"),
+            "error": light.get("error", ""),
+        }
+    except (OSError, ValueError, AttributeError):
+        pass
     client = None
     try:
         client = OpenRGBClient(name="quickshell-rgb status")
@@ -515,13 +703,26 @@ def main(argv):
         case [] | ["status"]:
             status()
         case ["set", look_id] if resolve(look_id.lower()) is not None:
-            write_look(look_id.lower())
+            write_choice(look_id.lower(), "")
+            status()
+        case ["strip", "follow" | "on" | "off" as choice]:
+            look_id = read_choice()[0]
+            if choice == "follow":
+                choice = ""
+            # On follows the look, unless that would leave the strip dark.
+            elif choice == "on" and strip_wants(look_id, "") not in \
+                    (None, ["turn_off", {}]):
+                choice = ""
+            write_choice(look_id, choice)
+            status()
+        case ["strip", "scene", name] if name:
+            write_choice(read_choice()[0], f"scene:{name}")
             status()
         case ["serve"]:
             serve()
         case _:
-            print("usage: quickshell-rgb status|set LOOK|serve",
-                  file=sys.stderr)
+            print("usage: quickshell-rgb status|set LOOK|"
+                  "strip follow|on|off|scene NAME|serve", file=sys.stderr)
             return 2
     return 0
 

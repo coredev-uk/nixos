@@ -32,10 +32,14 @@ let
     text = builtins.readFile ./batteries.sh;
   };
 
-  # OpenRGB SDK client against the system server (hosts/common/desktop/rgb.nix): looks plus the
-  # engine behind quickshell-rgb.service.
+  # OpenRGB SDK client against the system server (hosts/common/desktop/rgb.nix) and Home Assistant
+  # for the desk strip: looks plus the engine behind quickshell-rgb.service. secret-tool (the HA
+  # token) comes from the system PATH (libsecret, hosts/common/desktop/tiling-common.nix).
   rgb = pkgs.writers.writePython3Bin "quickshell-rgb" {
-    libraries = [ pkgs.python3Packages.openrgb-python ];
+    libraries = with pkgs.python3Packages; [
+      openrgb-python
+      requests
+    ];
   } (builtins.readFile ./rgb.py);
 
   # Nix view data (services/NixStatus.qml): GitHub (flake.lock, update PR, Hosts workflow; `gh auth
