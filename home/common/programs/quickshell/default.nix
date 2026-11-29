@@ -64,10 +64,11 @@ in
   };
 
   # Lighting engine (scripts/rgb.py serve): redraws on every openrgb.service start (boot, VFIO VM
-  # handback); only Direct mode reaches atlas's controllers.
+  # handback); only Direct mode reaches atlas's controllers. Also sends the desk strip's changes to
+  # Home Assistant.
   systemd.user.services.quickshell-rgb = {
     Unit = {
-      Description = "Lighting engine for OpenRGB (Quickshell)";
+      Description = "Lighting engine for OpenRGB and the desk strip (Quickshell)";
       PartOf = [ "graphical-session.target" ];
       After = [ "graphical-session.target" ];
       X-Restart-Triggers = [ "${scripts.rgb}" ];

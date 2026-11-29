@@ -31,7 +31,8 @@ BarPopup {
         Main,
         Wifi,
         Ethernet,
-        Vpn
+        Vpn,
+        Strip
     }
 
     // Kept while the panel is reopened; a network sub-view goes back to its list on opening.
@@ -79,6 +80,23 @@ BarPopup {
         if (Vpn.country === "")
             return Vpn.server === "" ? "Connected" : `Connected - ${Vpn.server}`;
         return `Connected - ${Vpn.countryName(Vpn.country)}${Vpn.server === "" ? "" : ` (${Vpn.server})`}`;
+    }
+
+    function stripStatus(): string {
+        const strip = Lighting.strip;
+        if (strip === null)
+            return "";
+        if (!strip.available)
+            return "Not responding";
+        if (strip.error !== "")
+            return "Home Assistant isn't answering";
+        if (strip.pending)
+            return "Applying…";
+        if (!strip.on)
+            return "Off";
+        if (strip.effect !== "")
+            return strip.effect;
+        return strip.choice === "" ? "Following the case" : "On";
     }
 
     function castScreen() {
@@ -156,6 +174,8 @@ BarPopup {
         updateScanner();
         passwordNetwork = null;
         wifiError = "";
+        if (view === ControlPanel.View.Strip)
+            Lighting.refresh();
     }
 
     implicitWidth: 384
@@ -360,7 +380,7 @@ BarPopup {
                         case ControlPanel.Section.Devices:
                             return devicesPage;
                         case ControlPanel.Section.Lighting:
-                            return lightingPage;
+                            return root.view === ControlPanel.View.Strip ? stripPage : lightingPage;
                         case ControlPanel.Section.System:
                             return systemPage;
                         case ControlPanel.Section.Claude:
@@ -796,6 +816,21 @@ BarPopup {
             title: "Lighting"
             detail: ready ? (Lighting.devices.length === 1 ? Lighting.devices[0].name : `${Lighting.devices.length} devices`) : ""
 
+            // The desk strip: the tile turns it on (following the look) or off, the row opens its scenes.
+            PanelRow {
+                readonly property bool trouble: Lighting.strip !== null && (!Lighting.strip.available || Lighting.strip.error !== "")
+
+                visible: Lighting.strip !== null
+                Layout.bottomMargin: 4
+                icon: on ? Icons.ledStrip : Icons.ledStripOff
+                on: Lighting.strip?.on ?? false
+                iconColor: trouble ? Theme.alert : on ? Theme.gilt : Theme.muted
+                label: Lighting.strip?.name ?? ""
+                sublabel: root.stripStatus()
+                onToggled: Lighting.chooseStrip(on ? "off" : "on")
+                onOpened: root.view = ControlPanel.View.Strip
+            }
+
             BarText {
                 visible: Lighting.known && !lighting.ready
                 Layout.fillWidth: true
@@ -861,6 +896,64 @@ BarPopup {
                     sublabel: Lighting.pending === modelData.id ? "Applying…" : ""
                     active: Lighting.current === modelData.id
                     onClicked: Lighting.choose(modelData.id)
+                }
+            }
+        }
+    }
+
+    Component {
+        id: stripPage
+
+        PanelPage {
+            id: stripView
+
+            readonly property var strip: Lighting.strip
+            readonly property bool ready: strip !== null && strip.available
+
+            title: strip?.name ?? "Desk strip"
+            back: true
+            onBackClicked: root.view = ControlPanel.View.Main
+
+            BarText {
+                visible: text !== ""
+                Layout.fillWidth: true
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
+                Layout.bottomMargin: 4
+                text: stripView.strip === null ? "" : !stripView.strip.available ? `${stripView.strip.name} isn't responding to Home Assistant (Bluetooth through hermes).` : stripView.strip.error
+                color: Theme.alert
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+            }
+
+            ListRow {
+                Layout.fillWidth: true
+                enabled: stripView.ready
+                icon: Icons.spectrum
+                label: "Follow the case"
+                sublabel: stripView.strip?.pending && stripView.strip.choice === "" ? "Applying…" : ""
+                active: stripView.strip?.choice === ""
+                onClicked: Lighting.chooseStrip("follow")
+            }
+
+            SectionLabel {
+                text: "Scenes"
+            }
+
+            Repeater {
+                model: stripView.strip?.effects ?? []
+
+                ListRow {
+                    required property string modelData
+                    readonly property bool chosen: stripView.strip.choice === `scene:${modelData}`
+
+                    Layout.fillWidth: true
+                    enabled: stripView.ready
+                    icon: Icons.palette
+                    label: modelData
+                    sublabel: stripView.strip.pending && chosen ? "Applying…" : ""
+                    active: chosen
+                    onClicked: Lighting.chooseStrip(modelData)
                 }
             }
         }
