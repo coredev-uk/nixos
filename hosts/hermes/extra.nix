@@ -93,14 +93,31 @@ in
     };
   };
 
+  # Thread border router on Apple's Thread network, a few metres from the desk: a Sonoff Dongle Plus
+  # MG24 flashed with OpenThread RCP 2.7.2.0 (460800 baud, software flow control, so no hardware
+  # flow control here). Home Assistant drives it through the otbr integration and gave it the
+  # network's credentials when it was added. The module also runs Avahi, which shares 5353 with
+  # btproxy's responder.
+  services.openthread-border-router = {
+    enable = true;
+    backboneInterfaces = [ "end0" ];
+    radio = {
+      device = "/dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_6c221fe33475f011a2ddaa2f1045c30f-if00-port0";
+      baudRate = 460800;
+    };
+    # No authentication: Home Assistant only (firewall below).
+    rest.listenAddress = "0.0.0.0";
+  };
+
   networking.firewall = {
     # btproxy's mDNS answers, for Home Assistant's discovery.
     allowedUDPPorts = [ 5353 ];
-    # The API (6053) for Home Assistant only; the rest of the IoT VLAN can't reach it. From the
-    # cluster's nodes (pods leave masqueraded to them): Alertmanager's heartbeat to Gatus (8080)
-    # and Prometheus's scrape of node_exporter (9100). The LAN can look at Gatus.
+    # The APIs, btproxy's (6053) and the border router's (8081), for Home Assistant only; the rest
+    # of the IoT VLAN can't reach them. From the cluster's nodes (pods leave masqueraded to them):
+    # Alertmanager's heartbeat to Gatus (8080) and Prometheus's scrape of node_exporter (9100).
+    # The LAN can look at Gatus.
     extraCommands = ''
-      iptables -A nixos-fw -p tcp -s ${homeAssistant} --dport 6053 -j nixos-fw-accept
+      iptables -A nixos-fw -p tcp -s ${homeAssistant} -m multiport --dports 6053,8081 -j nixos-fw-accept
       iptables -A nixos-fw -p tcp -s ${clusterNodes} -m multiport --dports 8080,9100 -j nixos-fw-accept
       iptables -A nixos-fw -p tcp -s ${lan} --dport 8080 -j nixos-fw-accept
     '';
