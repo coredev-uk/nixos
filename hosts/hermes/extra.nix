@@ -17,6 +17,7 @@ in
     ../common/services/auto-upgrade.nix
     ./metrics.nix
     ./watchdog.nix
+    ./zigbee.nix
   ];
 
   # Key-only SSH (common/services/openssh.nix) and no password set for the user.
@@ -93,33 +94,17 @@ in
     };
   };
 
-  # Thread border router on Apple's Thread network, a few metres from the desk: a Sonoff Dongle Plus
-  # MG24 flashed with OpenThread RCP 2.7.2.0 (460800 baud, software flow control, so no hardware
-  # flow control here). Home Assistant drives it through the otbr integration and gave it the
-  # network's credentials when it was added. The module also runs Avahi, which shares 5353 with
-  # btproxy's responder.
-  services.openthread-border-router = {
-    enable = true;
-    backboneInterfaces = [ "end0" ];
-    radio = {
-      device = "/dev/serial/by-id/usb-SONOFF_SONOFF_Dongle_Plus_MG24_6c221fe33475f011a2ddaa2f1045c30f-if00-port0";
-      baudRate = 460800;
-    };
-    # No authentication: Home Assistant only (firewall below).
-    rest.listenAddress = "0.0.0.0";
-  };
-
   networking.firewall = {
     # btproxy's mDNS answers, for Home Assistant's discovery.
     allowedUDPPorts = [ 5353 ];
-    # The APIs, btproxy's (6053) and the border router's (8081), for Home Assistant only; the rest
-    # of the IoT VLAN can't reach them. From the cluster's nodes (pods leave masqueraded to them):
+    # For Home Assistant only, so the rest of the IoT VLAN can't reach them: btproxy's API (6053)
+    # and Mosquitto (1883). From the cluster's nodes (pods leave masqueraded to them):
     # Alertmanager's heartbeat to Gatus (8080) and Prometheus's scrape of node_exporter (9100).
-    # The LAN can look at Gatus.
+    # The LAN can look at Gatus and Zigbee2MQTT's frontend (8099).
     extraCommands = ''
-      iptables -A nixos-fw -p tcp -s ${homeAssistant} -m multiport --dports 6053,8081 -j nixos-fw-accept
+      iptables -A nixos-fw -p tcp -s ${homeAssistant} -m multiport --dports 1883,6053 -j nixos-fw-accept
       iptables -A nixos-fw -p tcp -s ${clusterNodes} -m multiport --dports 8080,9100 -j nixos-fw-accept
-      iptables -A nixos-fw -p tcp -s ${lan} --dport 8080 -j nixos-fw-accept
+      iptables -A nixos-fw -p tcp -s ${lan} -m multiport --dports 8080,8099 -j nixos-fw-accept
     '';
   };
 }

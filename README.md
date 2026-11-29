@@ -170,7 +170,9 @@ What winget can't install is listed at the top of `gaming.winget`. Zen gets atla
 
 hermes is a Raspberry Pi 4 with a PoE+ HAT on the IoT VLAN: Home Assistant's Bluetooth proxy
 ([btproxy](https://github.com/yuzi-co/btproxy), the ESPHome API on port 6053, open to Home
-Assistant's address only), and a watchdog from outside the cluster: Gatus (`hosts/hermes/watchdog.nix`)
+Assistant's address only), its Zigbee radio (a Sonoff Dongle Plus MG24 under Zigbee2MQTT, for the
+flat's Hive heating, with Mosquitto for Home Assistant's MQTT integration and the frontend on port
+8099 for the LAN; `zigbee.nix`), and a watchdog from outside the cluster: Gatus (`hosts/hermes/watchdog.nix`)
 sends Pushover alerts when Home Assistant, `status.hera.ac` or Alertmanager's Watchdog heartbeat
 goes quiet, and node_exporter with SD card metrics (`metrics.nix`) is scraped by the cluster. Its
 kernel, firmware and boot loader come from [nixos-raspberrypi](https://github.com/nvmd/nixos-raspberrypi),
