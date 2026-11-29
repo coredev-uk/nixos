@@ -6,6 +6,8 @@ let
   dpmsOffLayout = "hyprctl eval 'for _, m in ipairs(hl.get_monitors()) do hl.dispatch(hl.dsp.dpms({ action = \"disable\", monitor = m.name })) end'";
   loginctl = "${pkgs.systemd}/bin/loginctl";
   # Off/on: after an NVIDIA resume outputs can stay black while reporting DPMS on; only a cycle forces a modeset.
+  # The cycle alone isn't always enough: Hyprland can also stop producing frames (screencopy never completes),
+  # so reload the renderer while the outputs are off.
   # nvidia-sleep.sh parks the console on VT 63 across suspend and chvt's back only once nvidia-resume.service
   # finishes, seconds after logind's resume signal; commits before then fail ("Session inactive") and leave the
   # outputs dark while Hyprland believes DPMS is on. So wait for our session to be active again first.
@@ -14,6 +16,8 @@ let
     until [ "$(${loginctl} show-session "$session" -p Active --value)" = yes ]; do sleep 0.2; done
     sleep 1
     ${dpms "disable"}
+    sleep 1
+    hyprctl dispatch 'hl.dsp.force_renderer_reload()'
     sleep 1
     ${dpms "enable"}
   '';
