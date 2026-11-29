@@ -11,8 +11,9 @@ name: "Update flake inputs"
 # Each night every input is updated in a scratch lock, and the ones that moved get (or refresh) a
 # pull request, at most eight open at a time. An open one is left alone while it still holds the
 # newest commit without a conflict, while Clarence has it pinned (it is waiting out its release
-# age), and until its rebase box is ticked; Clarence ticks the box on a conflict and dispatches
-# this workflow. One whose input has nothing newer any more is closed.
+# age), and until its rebase box is ticked; Clarence ticks the box (and unpins it) on a conflict,
+# or when main gained a required check after its checks ran (a new host job never runs on an old
+# head), and dispatches this workflow. One whose input has nothing newer any more is closed.
 on:
   schedule:
     - cron: "30 23 * * *" # so both systems are built and cached by morning
