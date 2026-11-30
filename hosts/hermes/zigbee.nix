@@ -103,9 +103,15 @@ in
           179
         ];
         network_key = "!secret.yaml network_key";
-        # The journal has it; no log files on the SD card.
+        # The journal has it; no log files on the SD card. Warnings only: info logs every MQTT
+        # message, a steady stream of writes to the SD card.
         log_output = [ "console" ];
+        log_level = "warning";
       };
+      # Devices go offline in Home Assistant when they stop answering: the receiver (mains) is
+      # pinged after 10 minutes of silence, the thermostat (battery) is given 25 hours. Home
+      # Assistant alerts on the receiver.
+      availability.enabled = true;
       # Pairing and the device list, from the LAN (extra.nix).
       frontend = {
         enabled = true;
