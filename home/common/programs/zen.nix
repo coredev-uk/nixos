@@ -51,6 +51,8 @@ in
           "{194d0dc6-7ada-41c6-88b8-95d7636fe43c}" = "csgofloat";
           # Firefox Multi-Accounts Containers
           "@testpilot-containers" = "multi-account-containers";
+          # Keepa (Amazon price history)
+          "amptra@keepa.com" = "keepa";
         };
 
       containers = {
