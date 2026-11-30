@@ -49,7 +49,12 @@ let
   # Prefix PI_CONFIG_FILES so the environment's still layers on top. LD_LIBRARY_PATH unset: a
   # devenv shell's newer-glibc libs break omp's WebKit host and Nix's Chromium (`GLIBC_2.43' not
   # found`); `devenv shell --` restores it for project commands.
-  package = inputs.omp.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  #
+  # Thin LTO (omp's own switch for it): fat LTO's single rustc for omp-natives peaks at 8 GiB
+  # (19.3.0), past the 8Gi nixos-runner VM, and a bigger VM starves the node it lands on.
+  package = inputs.omp.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
+    withFatLto = false;
+  };
   omp = pkgs.symlinkJoin {
     inherit (package) name;
     paths = [ package ];
