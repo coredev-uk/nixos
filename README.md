@@ -202,6 +202,26 @@ whose cache has the kernel built.
      | op inject | ssh hermes 'sudo install -D -m 0600 /dev/stdin /var/lib/secrets/gatus.env'
    ```
 
+6. Bring the Zigbee network back, so the Hive stays paired: the network key, coordinator backup,
+   device list and MQTT passwords are in Proton Pass (`hermes Zigbee2MQTT backup` in the Kubernetes
+   vault). Boot the new card with the MG24 dongle unplugged, so Zigbee2MQTT can't form a network
+   with a fresh key on it, then restore (`zigbee-secrets` keeps files that exist), plug the dongle
+   in and start:
+
+   ```sh
+   ssh hermes 'sudo systemctl stop zigbee2mqtt mosquitto'
+   pass-cli item view --vault-name Kubernetes --item-title 'hermes Zigbee2MQTT backup' --field archive \
+     | base64 -d | ssh hermes 'sudo tar -xzpf - -C /var/lib'
+   ssh hermes 'sudo systemctl start mosquitto zigbee2mqtt'
+   ```
+
+   After pairing a device, refresh the backup:
+
+   ```sh
+   pass-cli item update --vault-name Kubernetes --item-title 'hermes Zigbee2MQTT backup' --field \
+     "archive=$(ssh hermes 'sudo tar -czf - -C /var/lib zigbee2mqtt zigbee-secrets' | base64 -w0)"
+   ```
+
 </details>
 
 ## Credits
