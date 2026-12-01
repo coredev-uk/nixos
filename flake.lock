@@ -5,11 +5,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1795573749,
-        "narHash": "sha256-zudRyd8CZDPOqpzZd3gcwWFOvUpqcL0E+7OgrEFWcqE=",
+        "lastModified": 1796074783,
+        "narHash": "sha256-kAsmK/ChL7EK+kPB4AHIsh21+LQL0i+rBOi0hpBh6P0=",
         "owner": "coredev-uk",
         "repo": "ade",
-        "rev": "5d0b94e93fe9f0801c4cc0d10123f3f6979703e5",
+        "rev": "a17849eb04a8b2ce4a473d44ea1ccc8195378a7d",
         "type": "github"
       },
       "original": {
