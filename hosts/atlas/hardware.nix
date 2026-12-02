@@ -9,6 +9,7 @@
   imports = [
     inputs.disko.nixosModules.disko
     (import ./disks.nix { inherit lib; })
+    ./backup.nix
 
     ../common/hardware/bluetooth.nix
     ../common/hardware/nvidia.nix
@@ -46,23 +47,12 @@
     # Monthly scrub (once per filesystem despite many subvolume mounts).
     btrfs.autoScrub.enable = true;
 
-    # SMART health of both NVMe drives (NixOS's SN770, Windows' MP600). Nothing on the SN770 is backed
-    # up off the machine, so a failing check pops a desktop notification as well as wall.
+    # SMART health of both NVMe drives (NixOS's SN770, Windows' MP600). Only what backup.nix sends
+    # to the NAS survives an SN770 failure, so a failing check pops a desktop notification as well
+    # as wall.
     smartd = {
       enable = true;
       notifications.systembus-notify.enable = true;
-    };
-
-    # Hourly /home snapshots into @snapshots (disks.nix).
-    btrbk.instances.btrbk = {
-      onCalendar = "hourly";
-      settings = {
-        timestamp_format = "long";
-        snapshot_preserve_min = "2d";
-        snapshot_preserve = "48h 14d 4w";
-        snapshot_dir = "/.snapshots";
-        subvolume."/home" = { };
-      };
     };
   };
 
