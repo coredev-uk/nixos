@@ -32,8 +32,10 @@
     nh = {
       enable = true;
       flake = meta.flakePath;
+      # Daily to match the nightly auto-upgrade, which adds a generation each night.
       clean = {
         enable = true;
+        dates = "daily";
         extraArgs = "--keep 3 --keep-since 3d";
       };
     };
