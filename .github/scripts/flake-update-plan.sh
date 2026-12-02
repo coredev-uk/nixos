@@ -9,7 +9,8 @@
 #   pull request closed and its branch deleted.
 # - At most MAX_OPEN (8) update pull requests are open at once, so the single nixos-runner is not
 #   queued for hours. Inputs that already have one come first, then nixpkgs and unstable, then the
-#   rest by name; the others wait for a slot on a later night.
+#   rest by how long their locked commit has stood, oldest first, so every input gets a slot in
+#   turn (by name, the late ones never did); the others wait for a slot on a later night.
 set -euo pipefail
 
 max_open="${MAX_OPEN:-8}"
@@ -41,9 +42,13 @@ while read -r number input; do
 		--comment "Nothing to update in \`$input\` any more: the lock already has its newest commit."
 done < <(jq -r --argjson changed "$changed" '.[] | select(.input as $i | $changed | index($i) | not) | "\(.number) \(.input)"' <<<"$open")
 
-matrix="$(jq -c --argjson changed "$changed" --argjson max "$max_open" '
-  [.[] | .input | select(. as $i | $changed | index($i))] as $have
-  | ($changed - $have | sort_by(if . == "nixpkgs" or . == "unstable" then "0" + . else "1" + . end)) as $new
+matrix="$(jq -c --argjson changed "$changed" --argjson max "$max_open" --slurpfile old "$old" '
+  $old[0].nodes as $o
+  | [.[] | .input | select(. as $i | $changed | index($i))] as $have
+  | ($changed - $have
+    | sort_by(if . == "nixpkgs" or . == "unstable" then 0 else 1 end,
+        ($o.root.inputs[.] as $was | if ($was | type) == "string" then $o[$was].locked.lastModified // 0 else 0 end))
+    ) as $new
   | $have + $new[: ([$max - ($have | length), 0] | max)]' <<<"$open")"
 echo "Refreshing: $(jq -r 'join(" ") | if . == "" then "none" else . end' <<<"$matrix")"
 echo "matrix=$matrix" >>"$GITHUB_OUTPUT"
