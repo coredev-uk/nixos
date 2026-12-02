@@ -20,14 +20,6 @@
     "nvme_core.default_ps_max_latency_us=0"
   ];
 
-  # The UniFi gateway names its DHCP clients under .internal (hyperion-0.internal), but its
-  # DHCP hands out search localdomain, which it does not serve. Pi-hole forwards .internal
-  # to the gateway, so search that and drop the DHCP one.
-  networking = {
-    search = [ "internal" ];
-    resolvconf.extraConfig = "domain_blacklist='localdomain'";
-  };
-
   # Headset battery for the quickshell panel; udev rules give the user hidraw access.
   environment.systemPackages = [ unstable.headsetcontrol ];
   services = {
