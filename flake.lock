@@ -887,11 +887,11 @@
     "taste-skill": {
       "flake": false,
       "locked": {
-        "lastModified": 1795551265,
-        "narHash": "sha256-nQpL06PZ6UKhyFd7vdY1xaeB7lgwix4226VJcW0R1GQ=",
+        "lastModified": 1795737489,
+        "narHash": "sha256-22LVY5lODS5L+Oj69bf9zENZNwoBjA05SmM054F+O4Y=",
         "owner": "Leonxlnx",
         "repo": "taste-skill",
-        "rev": "d1a2bb41d927083ac7118f60cfc9cdf711810ea0",
+        "rev": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
         "type": "github"
       },
       "original": {
