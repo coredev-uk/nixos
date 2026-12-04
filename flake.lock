@@ -838,11 +838,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796047219,
-        "narHash": "sha256-Dy9foxFaehV6FmA4skLJKe9K7RNDYXJjy3a7+RWI3dU=",
+        "lastModified": 1796359319,
+        "narHash": "sha256-1+9dOjT8lL+QVRLJ5PuSSz7ufSB2INa+xKu77o9yCps=",
         "owner": "coredev-uk",
         "repo": "sona-go",
-        "rev": "673d55c4da7b85836171e8325cee217a66de8dab",
+        "rev": "f73261c3e3276c27922432e2de01870cfef781c4",
         "type": "github"
       },
       "original": {
