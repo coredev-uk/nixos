@@ -64,7 +64,7 @@ in
         enable = true;
       };
 
-      # From unstable: GE-Proton releases faster than 26.05.
+      # From unstable: GE-Proton releases faster than stable.
       extraCompatPackages = [
         unstable.proton-ge-bin
       ];

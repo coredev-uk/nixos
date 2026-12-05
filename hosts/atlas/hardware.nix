@@ -38,10 +38,10 @@
   };
 
   services = {
-    # sched_ext; `systemctl stop scx` falls back to EEVDF.
-    scx = {
+    # sched_ext; `scxctl stop` (or stopping scx_loader) falls back to EEVDF.
+    scx-loader = {
       enable = true;
-      scheduler = "scx_lavd";
+      config.default_sched = "scx_lavd";
     };
 
     # Monthly scrub (once per filesystem despite many subvolume mounts).

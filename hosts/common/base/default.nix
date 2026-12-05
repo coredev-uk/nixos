@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  options,
   meta,
   ...
 }:
@@ -42,7 +43,12 @@
   };
 
   services = {
-    journald.extraConfig = lib.mkDefault "SystemMaxUse=250M";
+    # hermes's nixpkgs (flake.nix) is still 26.05, which predates journald.settings.
+    journald =
+      if options.services.journald ? settings then
+        { settings.Journal.SystemMaxUse = lib.mkDefault "250M"; }
+      else
+        { extraConfig = lib.mkDefault "SystemMaxUse=250M"; };
 
     # LVFS firmware; UEFI capsule updates need fwupd's EFI binary signed with lanzaboote's keys.
     fwupd.enable = !meta.isWSL;

@@ -18,8 +18,6 @@ let
   };
 
   conditions = {
-    nh = nixpkgsAbove "nh" "4.5.0";
-
     plezy = manual "Plezy describes its fp16 video surface to Wayland (linux/runner/mpv/wayland_video_surface.cc)";
 
     beammp-launcher = manual "nixpkgs' beammp-launcher runs on NixOS without steam-run, or the launcher stops needing the CEF libs";
@@ -33,17 +31,18 @@ let
     xdg-desktop-portal-hyprland = manual "xdg-desktop-portal-hyprland can change a running screen share's source (dynamic cast target)";
   };
 
-  # Every nixpkgs the overlays are applied to (lib/helpers.nix): NixOS hosts use `nixpkgs`;
-  # home-manager, nix-darwin and the `unstable` module argument use `unstable`. athena (WSL) is
-  # x86_64-linux, poseidon aarch64-darwin, hermes (Raspberry Pi) aarch64-linux.
+  # Every nixpkgs the overlays are applied to (lib/helpers.nix): atlas and athena use `nixpkgs`,
+  # hermes nixos-raspberrypi's (flake.nix); home-manager, nix-darwin and the `unstable` module
+  # argument use `unstable`. athena (WSL) is x86_64-linux, poseidon aarch64-darwin, hermes
+  # (Raspberry Pi) aarch64-linux.
   targets = [
     {
       name = "nixpkgs";
       pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
     }
     {
-      name = "nixpkgs";
-      pkgs = inputs.nixpkgs.legacyPackages.aarch64-linux;
+      name = "nixos-raspberrypi's nixpkgs";
+      pkgs = inputs.nixos-raspberrypi.inputs.nixpkgs.legacyPackages.aarch64-linux;
     }
     {
       name = "unstable";

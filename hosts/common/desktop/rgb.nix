@@ -1,10 +1,6 @@
 { unstable, ... }:
 {
-  # Unstable: 26.05 ships 1.0rc3.
-  services.hardware.openrgb = {
-    enable = true;
-    package = unstable.openrgb;
-  };
+  services.hardware.openrgb.enable = true;
 
   # /dev/i2c-* for the i2c group
   hardware.i2c.enable = true;

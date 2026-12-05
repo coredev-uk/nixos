@@ -26,7 +26,7 @@
     # built against its own nixpkgs pin.
     nix-citizen.inputs.treefmt-nix.follows = "treefmt-nix";
 
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     nix-darwin.url = "github:nix-darwin/nix-darwin";
     nix-darwin.inputs.nixpkgs.follows = "unstable";
@@ -138,6 +138,9 @@
         hermes = libx.mkHost {
           hostname = "hermes";
           system = "aarch64-linux";
+          # nixos-raspberrypi's own nixpkgs (still 26.05): 26.11's device-tree module needs a kernel
+          # `buildDTBs` attribute its vendor kernel lacks. Drop once it supports 26.11.
+          pkgs = inputs.nixos-raspberrypi.inputs.nixpkgs;
         };
       };
 

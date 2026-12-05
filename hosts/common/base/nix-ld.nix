@@ -15,7 +15,6 @@
       dbus
       dbus-glib
       libdrm
-      gtk2
       gtk3
       pango
       cairo

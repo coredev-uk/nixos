@@ -6,21 +6,6 @@ _: {
   # Each needs a "why, and when to drop" comment and a machine-readable removal condition in
   # ./expiry.nix (a check fails without one).
   modifications = final: prev: {
-    # nh 4.5.0 passes `systemd-run --output=cat` (needs systemd >= 261); breaks `nh os switch` on
-    # 26.05. Backport upstream fix; version guard skips other nh versions. Drop on nh > 4.5.0.
-    nh = prev.nh.overrideAttrs (old: {
-      patches =
-        (old.patches or [ ])
-        ++ final.lib.optional (old.version == "4.5.0") (
-          final.fetchpatch {
-            name = "nh-systemd-run-pipe-fallback.patch";
-            url = "https://github.com/nix-community/nh/commit/a5adbe165150f7f26778616ec918d3a0f8437a0a.patch";
-            excludes = [ "CHANGELOG.md" ];
-            hash = "sha256-bGHkV+fS5U54tK6hkaflAnJKFcfZ3YHEWmO2h18Q37Y=";
-          }
-        );
-    });
-
     # Plezy on NVIDIA falls to an undescribed fp16 buffer; Hyprland composites it as linear light
     # (blown-out windowed video). Drop the fp16 tier (HDR is off). Drop when Plezy describes it.
     plezy = prev.plezy.overrideAttrs (old: {

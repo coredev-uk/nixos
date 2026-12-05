@@ -51,10 +51,11 @@ the host's files, never behind a `meta.hostname` check in a shared module.
 
 Each overlay carries a comment saying why it exists and when to drop it, and a matching entry in
 `overlays/expiry.nix`: either `nixpkgsAbove "<package>" "<version>"` (expired once every nixpkgs it
-is applied to, `nixpkgs` and `unstable`, has a newer version) or `manual "<what to look for>"` (not
-checkable, never reported). `nix flake check` fails if an overlay has no entry or an entry has no
-overlay, so a patch can't land without a removal condition. When a flake update makes a condition
-true, its PR gets a comment (`.github/scripts/overlay-expiry.sh`) naming the overlay to remove.
+is applied to, `nixpkgs`, `unstable` and hermes's nixos-raspberrypi pin, has a newer version) or
+`manual "<what to look for>"` (not checkable, never reported). `nix flake check` fails if an overlay
+has no entry or an entry has no overlay, so a patch can't land without a removal condition. When a
+flake update makes a condition true, its PR gets a comment (`.github/scripts/overlay-expiry.sh`)
+naming the overlay to remove.
 
 </details>
 
