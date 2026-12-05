@@ -149,6 +149,7 @@ Item {
             color: Theme.text2
             font.family: Theme.fontFamily
             font.pixelSize: Math.round(19 * root.s)
+            renderType: Text.CurveRendering
             opacity: root.context.currentText === "" ? 1 : 0
 
             Behavior on opacity {
@@ -308,6 +309,7 @@ Item {
         font.family: Theme.fontFamily
         font.pixelSize: Math.round(19 * root.s)
         font.weight: Font.Medium
+        renderType: Text.CurveRendering
         opacity: root.context.active && !root.context.unlocking && root.message !== "" ? 1 : 0
 
         Behavior on opacity {

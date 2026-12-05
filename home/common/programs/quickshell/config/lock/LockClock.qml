@@ -54,6 +54,8 @@ Item {
         font.weight: Font.Light
         font.letterSpacing: -0.03 * root.clockSize
         font.features: Theme.fontFeatures
+        // Distance-field glyphs facet at this size; outlines stay smooth.
+        renderType: Text.CurveRendering
     }
 
     Row {
@@ -87,6 +89,7 @@ Item {
             font.family: Theme.fontFamily
             font.pixelSize: Math.round(26 * root.s)
             font.weight: Font.Medium
+            renderType: Text.CurveRendering
         }
 
         Item {
@@ -169,6 +172,7 @@ Item {
             font.pixelSize: Math.round(26 * root.s)
             font.weight: Font.Medium
             font.features: Theme.fontFeatures
+            renderType: Text.CurveRendering
         }
     }
 }
