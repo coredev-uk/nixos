@@ -1,4 +1,4 @@
-{ unstable, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ../common/services/auto-upgrade.nix
@@ -21,9 +21,9 @@
   ];
 
   # Headset battery for the quickshell panel; udev rules give the user hidraw access.
-  environment.systemPackages = [ unstable.headsetcontrol ];
+  environment.systemPackages = [ pkgs.headsetcontrol ];
   services = {
-    udev.packages = [ unstable.headsetcontrol ];
+    udev.packages = [ pkgs.headsetcontrol ];
 
     vfioSingleGpu = {
       enable = true;

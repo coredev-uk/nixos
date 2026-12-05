@@ -54,6 +54,10 @@
     fwupd.enable = !meta.isWSL;
   };
 
+  # Build logs in /nix/var/log/nix/drvs otherwise pile up forever. Option is new in 26.11, so
+  # hermes's 26.05 skips it.
+  nix = lib.optionalAttrs (options.nix ? buildLogRetention) { buildLogRetention = "30d"; };
+
   # No sudo.execWheelOnly: btrbk runs as its own user and needs sudo for btrfs.
   security = {
     polkit.enable = true;
