@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   meta,
@@ -47,6 +48,17 @@
       # Every polkit prompt, and sudo via it (sudo-polkit.nix). Not lock screen/greeter: a key left
       # in the PC would open them, and the greeter's password unlocks GNOME Keyring.
       polkit-1.u2f.enable = true;
+
+      # 26.11's greetd stack is `login`'s (substack), which would take the key alone at the
+      # greeter and skip the password, leaving GNOME Keyring locked. Back to its own stack.
+      greetd = {
+        useDefaultRules = lib.mkForce true;
+        rules = lib.genAttrs [ "auth" "account" "password" "session" ] (_: {
+          login.enable = false;
+        });
+        startSession = true;
+        enableGnomeKeyring = config.services.gnome.gnome-keyring.enable;
+      };
     };
   };
 
