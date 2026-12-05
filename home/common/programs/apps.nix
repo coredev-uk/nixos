@@ -3,7 +3,7 @@
   imports = [
     ./discord.nix
     ./ghostty
-    ./t3code.nix
+    ./paseo.nix
     ./vicinae
     ./zen.nix
   ];
