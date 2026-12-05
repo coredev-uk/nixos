@@ -25,6 +25,9 @@ let
     ""
     "# hermes (its /etc/ssh/ssh_host_ed25519_key.pub; HostKeyAlias below)"
     "hermes ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJzc+SJiZZ+TRt2BeVumrUw8dodC3BzYH62A27dVYXge"
+    ""
+    "# poseidon (its /etc/ssh/ssh_host_ed25519_key.pub; HostKeyAlias below)"
+    "poseidon ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEzapsOgR8u9uL2zT4hsOVxFbkPFK8cY8gwQzXn47geZ"
   ];
 
   # Proton Pass desktop app's SSH agent (Settings → SSH agent), same path on Linux and macOS.
@@ -106,6 +109,15 @@ in
         User = meta.username;
       }
       // identity "atlas";
+
+      # The Mac (hosts/poseidon), over mDNS; bare `poseidon` has no DNS record. Host key checked
+      # under its name, as hermes. Logs in with the key in hosts/poseidon/boot.nix.
+      "poseidon" = {
+        HostName = "poseidon.local";
+        HostKeyAlias = "poseidon";
+        User = meta.username;
+      }
+      // identity "github";
 
       "130.162.183.212" = {
         User = "ubuntu";
