@@ -142,6 +142,8 @@
           # `buildDTBs` attribute its vendor kernel lacks. Drop once it supports 26.11.
           pkgs = inputs.nixos-raspberrypi.inputs.nixpkgs;
         };
+        # Oracle Cloud VM (E2.1.Micro): Headscale for the home-ops tailnet.
+        iris = libx.mkHost { hostname = "iris"; };
       };
 
       darwinConfigurations = {

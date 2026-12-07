@@ -28,6 +28,7 @@ Core's Nix flake for NixOS and macOS: one configuration per machine, from disk l
 | `poseidon` | macOS (nix-darwin) | Laptop  |   N/A    | Working |
 |  `athena`  | Windows + NixOS-WSL | Desktop |   N/A    | Working |
 |  `hermes`  |       NixOS        | Raspberry Pi 4 |   N/A    |   New   |
+|   `iris`   |       NixOS        | Oracle Cloud VM |   N/A    |   New   |
 
 </details>
 
@@ -70,7 +71,7 @@ it as on Renovate's, and nothing else merges it:
 
 - Clarence holds an input until its locked commit has aged (48 h for `nixpkgs` and `unstable`, none
   for my own repositories, 72 h for the rest), then merges one update at a time, and waits for
-  `evaluate`, `flake-checker`, `atlas`, `poseidon` and `hermes` to pass on `main` before the
+  `evaluate`, `flake-checker`, `atlas`, `poseidon`, `hermes` and `iris` to pass on `main` before the
   next. A merge that breaks `main` is reverted. The policy is `policy-nixos.json` in
   [home-ops](https://github.com/coredev-uk/home-ops/blob/main/docs/renovate-and-clarence.md).
 - `hosts.yml` builds each update (poseidon only when its system changes), pushes it to the binary
