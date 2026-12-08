@@ -17,8 +17,8 @@ let
     "# AUR (fingerprint SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4, from aur.archlinux.org)"
     "aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN"
     ""
-    "# VPS"
-    "130.162.183.212 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH+3rWNWdqywSQoSRfVyp6qAuHO1TQae3GwzsA7kinsq"
+    "# iris (its /etc/ssh/ssh_host_ed25519_key.pub; HostKeyAlias below)"
+    "iris ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKgVQMU9kTBI5NLJ+uWxFDa6mAfygBMPD7IBnoW7iJCt"
     ""
     "# atlas (its /etc/ssh/ssh_host_ed25519_key.pub)"
     "atlas ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOSWafFdU4bGttTPya205vZdasfISB9uv8v34syjjkPr"
@@ -41,7 +41,6 @@ let
   publicKeys = {
     github = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQpQFDxvGq+x6sHldr81kFtftS6KFEzbOtoRKKTXFR7 GitHub";
     bitbucket = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIdMAFq7cpWew49M/6U6en4t9NEy4vm12YHMHUYXC8VY BitBucket";
-    oracle = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK6ahRcvyUrGhwAHI9afIwkjkh6TJbCiqocgdmXvZgNO Oracle";
     aur = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPtuX2qOFQUxuH9wR/ZavxkjCherF9sKQJb1yYML21i AUR";
     # Its authorized key (hosts/common/users/paul/default.nix).
     atlas = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFkaCsF9IeeIU3ScdvVlUMfWw6Km4i6uImVoUfZWB2vq paul@atlas";
@@ -119,10 +118,15 @@ in
       }
       // identity "github";
 
-      "130.162.183.212" = {
-        User = "ubuntu";
+      # The Oracle Cloud VM running Headscale (hosts/iris), at its reserved IP behind hs.hera.ac.
+      # Both names, so home-ops' `just oracle` recipes (paul@hs.hera.ac) match too; host key checked
+      # under its name, as hermes. Same login key as atlas (hosts/common/users/paul).
+      "iris hs.hera.ac" = {
+        HostName = "hs.hera.ac";
+        HostKeyAlias = "iris";
+        User = meta.username;
       }
-      // identity "oracle";
+      // identity "atlas";
     };
   };
 }
