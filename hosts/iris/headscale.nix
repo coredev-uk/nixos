@@ -10,9 +10,10 @@
 # fresh `just oracle talos-authkey` (home-ops).
 _:
 let
-  # The instance's public address, announced in the embedded DERP region. hs.hera.ac's A record
-  # (Cloudflare, DNS only, set by hand) points here too.
-  publicIPv4 = "130.162.183.212";
+  # The instance's reserved public IP (Oracle: Networking → Reserved public IPs → `iris`), announced
+  # in the embedded DERP region. hs.hera.ac's A record (Cloudflare, DNS only, set by hand) points
+  # here too. Reserved, so a reinstall keeps it.
+  publicIPv4 = "143.47.233.16";
 in
 {
   services.headscale = {
