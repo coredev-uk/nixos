@@ -119,7 +119,7 @@ in
       // identity "github";
 
       # The Oracle Cloud VM running Headscale (hosts/iris), at its reserved IP behind hs.hera.ac.
-      # Both names, so home-ops' `just oracle` recipes (paul@hs.hera.ac) match too; host key checked
+      # Both names, so home-ops' `just headscale` recipes (paul@hs.hera.ac) match too; host key checked
       # under its name, as hermes. Same login key as atlas (hosts/common/users/paul).
       "iris hs.hera.ac" = {
         HostName = "hs.hera.ac";

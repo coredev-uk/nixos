@@ -7,7 +7,7 @@
 #
 # /var/lib/headscale is the state: db.sqlite, and noise_private.key and derp_server_private.key,
 # which every node trusts. Losing the keys means every node registers again, the Talos nodes with a
-# fresh `just oracle talos-authkey` (home-ops).
+# fresh `just headscale talos-authkey` (home-ops).
 _:
 let
   # The instance's reserved public IP (Oracle: Networking → Reserved public IPs → `iris`), announced

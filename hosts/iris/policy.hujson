@@ -7,7 +7,7 @@
   },
   "tagOwners": {
     "tag:talos": ["group:admins"],
-    // GitHub's macOS runners for coredev-uk/nixos (`just oracle ci-authkey`), joining to push to Attic
+    // GitHub's macOS runners for coredev-uk/nixos (`just headscale ci-authkey`), joining to push to Attic
     "tag:ci": ["group:admins"],
   },
   "autoApprovers": {
