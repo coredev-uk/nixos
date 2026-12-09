@@ -35,6 +35,9 @@
     proton-pass
     proton-pass-cli
     proton-vpn-cli
+    # Official Linux client was retired in 2022; this wraps the web app with tray, notifications
+    # and Wayland screen sharing (PipeWire).
+    teams-for-linux
   ];
 
   # pass-cli's default kernel keyring is denied here and wiped on reboot; use gnome-keyring.

@@ -62,6 +62,7 @@
       "proton-drive"
       "proton-pass"
       "mediamate"
+      "microsoft-teams"
       # Standalone variant; two tailscaleds (with services.tailscale) fight over tunnel and DNS.
       "tailscale-app"
     ];
