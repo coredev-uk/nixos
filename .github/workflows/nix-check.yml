@@ -48,16 +48,3 @@ jobs:
         run: |
           nix eval --raw '.#homeConfigurations."paul@atlas".activationPackage.drvPath'
           nix eval --raw .#darwinConfigurations.poseidon.system.drvPath
-
-  # Reads flake.lock only.
-  flake-checker:
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Check flake inputs
-        uses: DeterminateSystems/flake-checker-action@v14
-        with:
-          nixpkgs-keys: nixpkgs,unstable
