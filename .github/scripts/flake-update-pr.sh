@@ -26,14 +26,13 @@ else
 fi
 
 # shellcheck disable=SC2016 # a GraphQL document, not shell
-gh api graphql \
-	-f query='mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }' \
-	-F input="$(jq -n \
-		--arg repo "$repo" --arg branch "$branch" --arg base "$base" --arg title "$title" \
-		--arg lock "$(base64 -w0 flake.lock)" \
-		'{branch: {repositoryNameWithOwner: $repo, branchName: $branch}, expectedHeadOid: $base,
-		  message: {headline: $title}, fileChanges: {additions: [{path: "flake.lock", contents: $lock}]}}')" \
-	>/dev/null
+jq -n \
+	--arg repo "$repo" --arg branch "$branch" --arg base "$base" --arg title "$title" \
+	--arg lock "$(base64 -w0 flake.lock)" \
+	'{query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+	  variables: {input: {branch: {repositoryNameWithOwner: $repo, branchName: $branch}, expectedHeadOid: $base,
+	    message: {headline: $title}, fileChanges: {additions: [{path: "flake.lock", contents: $lock}]}}}}' |
+	gh api graphql --input - >/dev/null
 
 if [ -n "$(gh pr list --repo "$repo" --head "$branch" --state open --json number --jq '.[0].number // empty')" ]; then
 	gh pr edit "$branch" --repo "$repo" --title "$title" --body-file "$body_file"
