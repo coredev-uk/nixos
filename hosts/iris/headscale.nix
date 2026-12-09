@@ -58,6 +58,11 @@ in
         nameservers.split = {
           # Pi-hole (home-ops network/pihole), through the Talos subnet routers.
           "hera.ac" = [ "192.168.110.245" ];
+          # Forgejo (home-ops docs/forgejo.md): Pi-hole answers this one name with the cluster's
+          # internal gateway, which takes SSH pushes and the Pocket ID sign-in that the public
+          # route refuses. Only this name: the rest of coredev.uk (the portfolio) keeps resolving
+          # publicly when the cluster is down.
+          "git.coredev.uk" = [ "192.168.110.245" ];
           # *.internal are UniFi local DNS records: the gateway answers them, Pi-hole returns
           # NXDOMAIN.
           internal = [ "192.168.110.1" ];
