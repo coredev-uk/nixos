@@ -5,10 +5,10 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796866417,
-        "narHash": "sha256-HJrJcbz0RBhJqjFe1IOZExs0mpwRzP6iuTg+RWEilKA=",
+        "lastModified": 1796870201,
+        "narHash": "sha256-Wzh2WoeRQcnZ4pnW6o8jsM3+tgczWRvq6JJulkaIkwE=",
         "ref": "refs/heads/main",
-        "rev": "ebd220064f5a80c6094d290cba629df5d4396411",
+        "rev": "a690ace646c69b6414a6314e0749a21bc7ba855e",
         "shallow": true,
         "type": "git",
         "url": "https://git.coredev.uk/coredev/ade"
