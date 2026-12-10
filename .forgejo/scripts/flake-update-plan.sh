@@ -12,7 +12,7 @@
 #   rest by how long their locked commit has stood, oldest first, so every input gets a slot in
 #   turn (by name, the late ones never did); the others wait for a slot on a later night.
 set -euo pipefail
-# shellcheck source=lib.sh
+# shellcheck disable=SC1091 # lib.sh, beside this script
 . "$(dirname "$0")/lib.sh"
 
 max_open="${MAX_OPEN:-8}"

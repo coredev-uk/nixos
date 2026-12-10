@@ -11,7 +11,7 @@
 # workflow; bot-cecil's does, so the pull request gets its checks. A stale branch is replaced, not
 # rebased.
 set -euo pipefail
-# shellcheck source=lib.sh
+# shellcheck disable=SC1091 # lib.sh, beside this script
 . "$(dirname "$0")/lib.sh"
 
 input="$1"

@@ -6,7 +6,7 @@
 # turns an earlier comment into "Nothing to report any more." Needs lib.sh's environment with a
 # token that has write:issue. The body is cut at 60000 characters.
 set -euo pipefail
-# shellcheck source=lib.sh
+# shellcheck disable=SC1091 # lib.sh, beside this script
 . "$(dirname "$0")/lib.sh"
 
 pr="$1"

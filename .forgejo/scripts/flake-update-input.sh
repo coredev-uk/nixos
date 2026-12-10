@@ -11,7 +11,7 @@
 # the `stop-updating` label Clarence sets while the input waits out its release age. `<!-- inputs:
 # x -->` is read by the panel's Nix view.
 set -euo pipefail
-# shellcheck source=lib.sh
+# shellcheck disable=SC1091 # lib.sh, beside this script
 . "$(dirname "$0")/lib.sh"
 
 input="$1"
