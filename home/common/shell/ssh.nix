@@ -65,6 +65,8 @@ in
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
+    # Apple's ssh has no FIDO2 support, which the YubiKey keys below need.
+    package = lib.mkIf meta.isDarwin pkgs.openssh;
 
     settings = {
       "*" = {
@@ -127,6 +129,22 @@ in
         User = meta.username;
       }
       // identity "atlas";
+    }
+    # Forgejo: the YubiKeys' resident FIDO2 keys, primary then backup. The files are key handles;
+    # on a new machine, `ssh-keygen -K` with each YubiKey in and rename the result to these paths
+    # (or copy them over). A touch per connection, held open for a working session. Not under
+    # WSL, which has no USB: athena logs in with the agent's keys.
+    // lib.optionalAttrs (!meta.isWSL) {
+      "git.coredev.uk" = {
+        HostName = "git.coredev.uk";
+        User = "git";
+        IdentityFile = [
+          "~/.ssh/id_ed25519_sk_forgejo"
+          "~/.ssh/id_ed25519_sk_forgejo_backup"
+        ];
+        IdentitiesOnly = "yes";
+        ControlPersist = "8h";
+      };
     };
   };
 }

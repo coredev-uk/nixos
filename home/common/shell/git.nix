@@ -1,5 +1,12 @@
-_: {
+_:
+let
+  # Proton Pass's "Git Signing" key (Development vault), served by its agent (ssh.nix).
+  signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIs5jTDU4NDhJA5d/oc16EuhGPifG0zm5x01IDfr8zSa";
+in
+{
+  # The GitHub key signed everything before; listed so that history still verifies.
   home.file.".config/git/allowed_signers".text = ''
+    core@coredev.uk ${signingKey}
     core@coredev.uk ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQpQFDxvGq+x6sHldr81kFtftS6KFEzbOtoRKKTXFR7
   '';
 
@@ -26,7 +33,7 @@ _: {
       user = {
         name = "Paul";
         email = "core@coredev.uk";
-        signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQpQFDxvGq+x6sHldr81kFtftS6KFEzbOtoRKKTXFR7";
+        inherit signingKey;
       };
 
       alias = {
