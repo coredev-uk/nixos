@@ -88,12 +88,14 @@ in
     gamescope.enable = true;
   };
 
-  # Game streaming to Moonlight (the Xbox, the Bravia's Google TV, the Mac). Settings live here, so
+  # Game streaming to Moonlight (the Xbox, the Bravia's Google TV, the Mac). Started on demand from
+  # the launcher (home/common/programs/gaming.nix), not with the session. Settings live here, so
   # the web UI (https://localhost:47990) is for pairing and apps only; set its login on first visit,
   # since openFirewall exposes it to the LAN. The VFIO hook ends the user session, so Sunshine lets
   # go of the GPU before the VM takes it.
   services.sunshine = {
     enable = true;
+    autoStart = false;
     openFirewall = true;
     # Without CUDA the build can't load libcuda, so NVENC fails and it falls back to libx264.
     package = pkgs.sunshine.override { cudaSupport = true; };

@@ -8,6 +8,15 @@
 let
   m = theme.meridian;
   stripHash = str: builtins.substring 1 (-1) str;
+
+  sunshine =
+    name: verb: body:
+    "${pkgs.writeShellScript "sunshine-${name}" ''
+      systemctl --user ${verb} sunshine.service && ${body}
+    ''}";
+  notify =
+    msg:
+    "${lib.getExe' pkgs.libnotify "notify-send"} --app-name=Sunshine --icon=dev.lizardbyte.app.Sunshine Sunshine '${msg}'";
 in
 {
   programs.mangohud = {
@@ -55,15 +64,24 @@ in
     categories = [ "Game" ];
   };
 
-  # Sunshine runs as a user service (hosts/common/desktop/gaming.nix). Its own entry starts a second,
-  # unprivileged server that fights the service for its ports; this one opens the service's web UI.
+  # Sunshine runs as a user service (hosts/common/desktop/gaming.nix), started only to stream. Its own
+  # entry starts a second, unprivileged server that fights the service for its ports; these drive
+  # the service instead.
   xdg.desktopEntries."dev.lizardbyte.app.Sunshine" = {
     name = "Sunshine";
-    comment = "Game stream host for Moonlight";
-    exec = "${pkgs.writeShellScript "sunshine-ui" ''
-      systemctl --user start sunshine.service
-      exec ${pkgs.xdg-utils}/bin/xdg-open https://localhost:47990
-    ''}";
+    comment = "Start the game stream host for Moonlight";
+    exec = sunshine "start" "start" (notify "Streaming host is up");
+    icon = "dev.lizardbyte.app.Sunshine";
+    categories = [ "Game" ];
+    actions.web-ui = {
+      name = "Open Web UI";
+      exec = sunshine "ui" "start" "exec ${pkgs.xdg-utils}/bin/xdg-open https://localhost:47990";
+    };
+  };
+  xdg.desktopEntries.sunshine-stop = {
+    name = "Stop Sunshine";
+    comment = "Stop the game stream host";
+    exec = sunshine "stop" "stop" (notify "Streaming host stopped");
     icon = "dev.lizardbyte.app.Sunshine";
     categories = [ "Game" ];
   };
