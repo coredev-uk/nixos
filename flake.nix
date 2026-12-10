@@ -3,8 +3,9 @@
 
   inputs = {
     # ADE dashboard (home/common/dev/ade.nix). No nixpkgs follows: its flake pins the Go toolchain
-    # its vendorHash uses.
-    ade.url = "github:coredev-uk/ade";
+    # its vendorHash uses. From git.coredev.uk, as macos-wallpapers below: Nix has no Forgejo
+    # shorthand, and shallow keeps the fetch small.
+    ade.url = "git+https://git.coredev.uk/coredev/ade?shallow=1";
 
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "unstable";
@@ -18,7 +19,7 @@
     lanzaboote.url = "github:nix-community/lanzaboote/v1.2.0";
     lanzaboote.inputs.nixpkgs.follows = "unstable";
 
-    macos-wallpapers.url = "github:coredev-uk/macos-wallpapers";
+    macos-wallpapers.url = "git+https://git.coredev.uk/coredev/macos-wallpapers?shallow=1";
     macos-wallpapers.inputs.nixpkgs.follows = "unstable";
 
     nix-citizen.url = "github:LovingMelody/nix-citizen";
