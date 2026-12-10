@@ -16,8 +16,9 @@ let
   hover = "#282e37";
 in
 {
-  # Sona (github:coredev-uk/sona-go, `nix` branch): native Apple Music client; sona-nightly is the
-  # newest build, with Last.fm/Discord credentials. Fetches the Widevine CDM itself on first start.
+  # Sona (git.coredev.uk/coredev/sona-go, `nix` branch): native Apple Music client; sona-nightly
+  # is the newest build, with Last.fm/Discord credentials. Fetches the Widevine CDM itself on first
+  # start.
   home.packages = [ inputs.sona.packages.${pkgs.stdenv.hostPlatform.system}.sona-nightly ];
 
   # Meridian as a Sona theme (dark only); pick in Settings → Appearance.

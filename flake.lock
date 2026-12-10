@@ -842,16 +842,17 @@
       "locked": {
         "lastModified": 1796359319,
         "narHash": "sha256-1+9dOjT8lL+QVRLJ5PuSSz7ufSB2INa+xKu77o9yCps=",
-        "owner": "coredev-uk",
-        "repo": "sona-go",
+        "ref": "nix",
         "rev": "f73261c3e3276c27922432e2de01870cfef781c4",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://git.coredev.uk/coredev/sona-go"
       },
       "original": {
-        "owner": "coredev-uk",
         "ref": "nix",
-        "repo": "sona-go",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://git.coredev.uk/coredev/sona-go"
       }
     },
     "systems": {

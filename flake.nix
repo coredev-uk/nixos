@@ -64,8 +64,8 @@
     omp.inputs.bun2nix-darwin-x64.follows = "omp/bun2nix";
 
     # Sona (home/common/programs/sona.nix); `nix` branch carries CI-pinned builds. No nixpkgs
-    # follows: its flake pins the nixpkgs it's developed against.
-    sona.url = "github:coredev-uk/sona-go/nix";
+    # follows: its flake pins the nixpkgs it's developed against. From git.coredev.uk, as ade.
+    sona.url = "git+https://git.coredev.uk/coredev/sona-go?ref=nix&shallow=1";
 
     taste-skill.url = "github:Leonxlnx/taste-skill";
     taste-skill.flake = false;

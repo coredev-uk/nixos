@@ -36,15 +36,15 @@ let
     ];
     text = ''
       # A catch-up run at login can start before the network is up. Nix then switches to its cached
-      # copy of main instead of failing, and the report finds nothing new: wait until GitHub answers.
+      # copy of main instead of failing, and the report finds nothing new: wait until Forgejo answers.
       for _ in $(seq 180); do
         curl --silent --fail --max-time 10 --output /dev/null \
-          https://api.github.com/repos/coredev-uk/nixos/commits/HEAD && break
+          https://git.coredev.uk/api/v1/repos/coredev/nixos/branches/main && break
         sleep 10
       done
       # Retry for half an hour.
       for attempt in 1 2 3 4 5 6; do
-        if home-manager switch --refresh --flake github:coredev-uk/nixos#${meta.username}@${meta.hostname}; then
+        if home-manager switch --refresh --flake "git+https://git.coredev.uk/coredev/nixos?shallow=1#${meta.username}@${meta.hostname}"; then
           exec upgrade-report home-success
         fi
         [ "$attempt" -eq 6 ] || sleep 300
