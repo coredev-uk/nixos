@@ -1,3 +1,6 @@
+> [!WARNING]
+> This repository has moved to **[git.coredev.uk/coredev/nixos](https://git.coredev.uk/coredev/nixos)**. GitHub is a read-only mirror: to open an issue or contribute, go there.
+
 <img src="assets/logo.svg" alt="" width="100" align="left">
 
 ### NixOS Configuration
