@@ -1,0 +1,56 @@
+name: "Flake Checks"
+
+# Fast eval + flake checks (formatting) on every pull request and push to main, no host builds
+# (those are hosts.yml). On the `nix` lane, not `nixos`: that one holds a store only one job can
+# use at a time, for the host builds.
+on:
+  push:
+    branches: [main]
+    # Can't affect evaluated outputs. A pull request always reports, so the check can be required.
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - "vfio-hardening/**"
+  pull_request:
+  workflow_dispatch:
+
+# Newer push supersedes a running check.
+concurrency:
+  group: ${{ forgejo.workflow }}-${{ forgejo.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    runs-on: nix
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # hosts/default.nix caches minus attic.hera.ac (the lane adds that itself).
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            extra-substituters = https://nix-citizen.cachix.org https://nix-community.cachix.org
+            extra-trusted-public-keys = nix-citizen.cachix.org-1:lPMkWc2X8XD4/7YPEEwXKKBg+SVbYTVrAaLA2wQTKCo= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
+
+      - name: Let Nix call GitHub's API with a token
+        env:
+          NIX_GITHUB_TOKEN: ${{ secrets.NIX_GITHUB_TOKEN }}
+        run: .forgejo/scripts/nix-github-token.sh
+
+      # NixOS configs, devShells, formatter, overlays, all systems.
+      - name: Evaluate flake outputs (no build)
+        run: nix flake check --no-build --all-systems
+
+      # `--no-build` only evaluates checks; build this runner's system's (formatting).
+      - name: Build flake checks
+        run: nix flake check -L
+
+      # Not covered by `nix flake check`. poseidon has no IFD so x86_64-linux can evaluate it;
+      # building needs macOS (hosts.yml on GitHub).
+      - name: Evaluate home-manager and nix-darwin configurations
+        run: |
+          nix eval --raw '.#homeConfigurations."paul@atlas".activationPackage.drvPath'
+          nix eval --raw .#darwinConfigurations.poseidon.system.drvPath
