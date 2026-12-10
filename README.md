@@ -1,3 +1,6 @@
+> [!WARNING]
+> This repository has moved to **[git.coredev.uk/coredev/nixos](https://git.coredev.uk/coredev/nixos)**. GitHub is a read-only mirror.
+
 <img src="assets/logo.svg" alt="" width="100" align="left">
 
 ### NixOS Configuration
@@ -24,30 +27,30 @@ The repository lives on [git.coredev.uk](https://git.coredev.uk/coredev/nixos); 
 <details>
 <summary>Machines this flake configures</summary>
 
-|  Hostname  |         OS         | Device  |    WM    | Status  |
-| :--------: | :----------------: | :-----: | :------: | :-----: |
-|  `atlas`   |       NixOS        | Desktop | Hyprland | Working |
-| `poseidon` | macOS (nix-darwin) | Laptop  |   N/A    | Working |
-|  `athena`  | Windows + NixOS-WSL | Desktop |   N/A    | Working |
-|  `hermes`  |       NixOS        | Raspberry Pi 4 |   N/A    |   New   |
-|   `iris`   |       NixOS        | Oracle Cloud VM |   N/A    |   New   |
+|  Hostname  |         OS          |     Device      |    WM    | Status  |
+| :--------: | :-----------------: | :-------------: | :------: | :-----: |
+|  `atlas`   |        NixOS        |     Desktop     | Hyprland | Working |
+| `poseidon` | macOS (nix-darwin)  |     Laptop      |   N/A    | Working |
+|  `athena`  | Windows + NixOS-WSL |     Desktop     |   N/A    | Working |
+|  `hermes`  |        NixOS        | Raspberry Pi 4  |   N/A    |   New   |
+|   `iris`   |        NixOS        | Oracle Cloud VM |   N/A    |   New   |
 
 </details>
 
 <details>
 <summary>Where things live</summary>
 
-| Path | Holds |
-| :--- | :--- |
-| `flake.nix`, `lib/helpers.nix` | Inputs, and the `mkHost`/`mkHome`/`mkDarwin` helpers every machine is built with |
-| `lib/` | Data both sides read: `theme` (the `theme` module argument), `monitors.nix` (`meta.monitors`), `location.nix` |
-| `hosts/<host>/` | One machine's system: `boot.nix`, `hardware.nix`, `extra.nix` |
-| `hosts/common/` | System modules the hosts share (base, desktop, hardware, services, users) |
-| `home/common/` | Home Manager: `shell` and `dev` everywhere, `desktop` on NixOS desktops, `programs/apps.nix` on every graphical host |
-| `home/hosts/<host>.nix` | One machine's home extras (atlas: Kraken screen, workspace layout, DP-1 handoff to the laptop) |
-| `overlays/default.nix` | Every patched or rebuilt nixpkgs package, each with why and when it can go |
-| `overlays/expiry.nix` | The same "when it can go", as data CI can check |
-| `pkgs/` | Packages nixpkgs doesn't have |
+| Path                           | Holds                                                                                                                |
+| :----------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `flake.nix`, `lib/helpers.nix` | Inputs, and the `mkHost`/`mkHome`/`mkDarwin` helpers every machine is built with                                     |
+| `lib/`                         | Data both sides read: `theme` (the `theme` module argument), `monitors.nix` (`meta.monitors`), `location.nix`        |
+| `hosts/<host>/`                | One machine's system: `boot.nix`, `hardware.nix`, `extra.nix`                                                        |
+| `hosts/common/`                | System modules the hosts share (base, desktop, hardware, services, users)                                            |
+| `home/common/`                 | Home Manager: `shell` and `dev` everywhere, `desktop` on NixOS desktops, `programs/apps.nix` on every graphical host |
+| `home/hosts/<host>.nix`        | One machine's home extras (atlas: Kraken screen, workspace layout, DP-1 handoff to the laptop)                       |
+| `overlays/default.nix`         | Every patched or rebuilt nixpkgs package, each with why and when it can go                                           |
+| `overlays/expiry.nix`          | The same "when it can go", as data CI can check                                                                      |
+| `pkgs/`                        | Packages nixpkgs doesn't have                                                                                        |
 
 Nixpkgs fixes go in `overlays/default.nix`, never inline in a module. Host-specific settings go in
 the host's files, never behind a `meta.hostname` check in a shared module.
@@ -134,13 +137,13 @@ athena is atlas's Windows install on the other drive: gaming first, plus Sona's 
 tools. Linux is `nixosConfigurations.athena` and `paul@athena` (NixOS-WSL). Windows config is in
 `hosts/athena/windows`:
 
-| File | What it describes |
-| :--- | :--- |
-| `gaming.winget`, `dev.winget` | Apps, registry settings and Sona's build tools (WinGet configurations) |
-| `winutil.json` | The WinUtil debloat, run once with `-Debloat` |
-| `default.nix` | The home files, rendered from the Linux modules (git, ssh and the shell from `paul@athena`; Wintty, Vicinae, VS Code, fonts) and laid out by Windows folder |
-| `shell.nix`, `zen.nix` | PowerShell's profile from zsh's settings; atlas's Zen for Windows |
-| `apply.ps1` | Builds the above in WSL and puts it all in place |
+| File                          | What it describes                                                                                                                                           |
+| :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gaming.winget`, `dev.winget` | Apps, registry settings and Sona's build tools (WinGet configurations)                                                                                      |
+| `winutil.json`                | The WinUtil debloat, run once with `-Debloat`                                                                                                               |
+| `default.nix`                 | The home files, rendered from the Linux modules (git, ssh and the shell from `paul@athena`; Wintty, Vicinae, VS Code, fonts) and laid out by Windows folder |
+| `shell.nix`, `zen.nix`        | PowerShell's profile from zsh's settings; atlas's Zen for Windows                                                                                           |
+| `apply.ps1`                   | Builds the above in WSL and puts it all in place                                                                                                            |
 
 On a fresh stock Windows 11: sign in, install Proton Pass and enable its SSH agent (Settings → SSH
 agent), and install the Wintty sponsor build from wintty.io. Then, from any Nix (another WSL
