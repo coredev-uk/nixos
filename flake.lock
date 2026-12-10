@@ -5,17 +5,18 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796074783,
-        "narHash": "sha256-kAsmK/ChL7EK+kPB4AHIsh21+LQL0i+rBOi0hpBh6P0=",
-        "owner": "coredev-uk",
-        "repo": "ade",
-        "rev": "a17849eb04a8b2ce4a473d44ea1ccc8195378a7d",
-        "type": "github"
+        "lastModified": 1796866417,
+        "narHash": "sha256-HJrJcbz0RBhJqjFe1IOZExs0mpwRzP6iuTg+RWEilKA=",
+        "ref": "refs/heads/main",
+        "rev": "ebd220064f5a80c6094d290cba629df5d4396411",
+        "shallow": true,
+        "type": "git",
+        "url": "https://git.coredev.uk/coredev/ade"
       },
       "original": {
-        "owner": "coredev-uk",
-        "repo": "ade",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://git.coredev.uk/coredev/ade"
       }
     },
     "argononed": {
@@ -341,17 +342,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1794742407,
-        "narHash": "sha256-PjZG/Ut36wdKLQwHc9T8OoH4fDQibOAphgpL/LKjq1U=",
-        "owner": "coredev-uk",
-        "repo": "macos-wallpapers",
-        "rev": "a08c9e445cb714b8b051ac4dc523fdf20e3bad18",
-        "type": "github"
+        "lastModified": 1796843905,
+        "narHash": "sha256-UCGc09sD7x+41Fc2KdTwFfeWa1pDA7lYOtlVFRJCwJw=",
+        "ref": "refs/heads/main",
+        "rev": "febae873d482a9145548a5a2e3a72ebf9c835946",
+        "shallow": true,
+        "type": "git",
+        "url": "https://git.coredev.uk/coredev/macos-wallpapers"
       },
       "original": {
-        "owner": "coredev-uk",
-        "repo": "macos-wallpapers",
-        "type": "github"
+        "shallow": true,
+        "type": "git",
+        "url": "https://git.coredev.uk/coredev/macos-wallpapers"
       }
     },
     "nix-bun": {
@@ -588,16 +590,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1794042290,
-        "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
+        "lastModified": 1796288735,
+        "narHash": "sha256-T8KUB70oTLD9fjeCP0yS2gNVD4FiVTParnFUtZy42oI=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "f4a03c008967841f2a0b3cb7c436fc6fc31671f6",
+        "rev": "dd3cfcafd3168dacca0c76edcb40f60247041ade",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-unstable",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
