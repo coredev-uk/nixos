@@ -13,6 +13,10 @@
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "unstable";
 
+    helium-browser.url = "github:0xc000022070/helium-browser-flake";
+    helium-browser.inputs.nixpkgs.follows = "unstable";
+    helium-browser.inputs.home-manager.follows = "home-manager";
+
     impeccable.url = "github:pbakaus/impeccable";
     impeccable.flake = false;
 
@@ -37,9 +41,7 @@
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "unstable";
 
-    # hermes (hosts/hermes): Raspberry Pi kernel, firmware and boot loader. No nixpkgs follows: its
-    # kernel is only in nixos-raspberrypi.cachix.org when built against its own nixpkgs pin.
-    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
+    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/develop";
 
     # athena's NixOS-WSL side (hosts/athena).
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
@@ -56,16 +58,12 @@
     nixvim.url = "github:nix-community/nixvim";
     nixvim.inputs.nixpkgs.follows = "unstable";
 
-    # Built from source, no upstream cache; CI builds it into Attic. darwin-x64 pair is for Intel
-    # Macs only (unused).
     omp.url = "github:can1357/oh-my-pi";
     omp.inputs.nixpkgs.follows = "unstable";
     omp.inputs.nixpkgs-darwin-x64.follows = "unstable";
     omp.inputs.bun2nix-darwin-x64.follows = "omp/bun2nix";
 
-    # Sona (home/common/programs/sona.nix); `nix` branch carries CI-pinned builds. No nixpkgs
-    # follows: its flake pins the nixpkgs it's developed against. From git.coredev.uk, as ade.
-    sona.url = "git+https://git.coredev.uk/coredev/sona-go?ref=nix&shallow=1";
+    sona.url = "git+https://git.coredev.uk/coredev/sona-go";
 
     taste-skill.url = "github:Leonxlnx/taste-skill";
     taste-skill.flake = false;
@@ -75,14 +73,9 @@
 
     unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # TODO: Remove when https://github.com/NixOS/nixpkgs/pull/363992 is merged
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake/beta";
-      inputs = {
-        nixpkgs.follows = "unstable";
-        home-manager.follows = "home-manager";
-      };
-    };
+    zen-browser.url = "github:0xc000022070/zen-browser-flake/beta"; # Remove when NixOS/nixpkgs#363992 is merged
+    zen-browser.inputs.nixpkgs.follows = "unstable";
+    zen-browser.inputs.home-manager.follows = "home-manager";
   };
 
   outputs =
