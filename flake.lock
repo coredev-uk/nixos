@@ -342,10 +342,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796843905,
-        "narHash": "sha256-UCGc09sD7x+41Fc2KdTwFfeWa1pDA7lYOtlVFRJCwJw=",
+        "lastModified": 1796901576,
+        "narHash": "sha256-BdRnNgFZCDKWG2uJLEzSakB5pzM4yWk/o/hpVTwGRy8=",
         "ref": "refs/heads/main",
-        "rev": "febae873d482a9145548a5a2e3a72ebf9c835946",
+        "rev": "634b330784320614ff5b5ec8b385f8037f176660",
         "shallow": true,
         "type": "git",
         "url": "https://git.coredev.uk/coredev/macos-wallpapers"
