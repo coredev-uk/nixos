@@ -3,6 +3,7 @@
   imports = [
     ./discord.nix
     ./ghostty
+    ./helium.nix
     ./paseo.nix
     ./vicinae
     ./zen.nix

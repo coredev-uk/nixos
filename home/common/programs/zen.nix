@@ -131,6 +131,12 @@ in
               url = "https://typst.app/";
               position = 206;
             };
+            AppleMusic = {
+              id = "6a79ea2e-15c3-41a6-bca4-b1f9f3bb95f8";
+              container = containers.Personal.id;
+              url = "https://music.apple.com/";
+              position = 207;
+            };
           };
           theme = {
             type = "gradient";
@@ -188,12 +194,6 @@ in
               container = containers.Personal.id;
               url = "https://dash.cloudflare.com/";
               position = 301;
-            };
-            "Cloudflare Zero Trust" = {
-              id = "ecd206ac-c6bc-4332-8a99-9c3cb716a65a";
-              container = containers.Personal.id;
-              url = "https://dash.cloudflare.com/one/";
-              position = 302;
             };
             MyNixOS = {
               id = "56e19b2c-f0b9-4eb4-8f7c-227fe799b371";
@@ -301,18 +301,6 @@ in
           container = containers.Work.id;
           position = 3000;
           pins = {
-            Outlook = {
-              id = "2f0b7918-5ed2-4ca0-8696-cd0944434e5f";
-              container = containers.Work.id;
-              url = "https://owa.external.lmco.com/owa/";
-              position = 501;
-            };
-            MyLM = {
-              id = "c3bd2ad5-aaf6-4258-ac63-0d80fe16cb73";
-              container = containers.Work.id;
-              url = "https://lmc-wz4hr-prod-qcdjf9te.workzonehr.cfapps.us10.hana.ondemand.com/site#workzone-home&/home";
-              position = 502;
-            };
             TEMPO = {
               id = "6a72e8fa-20f4-4c7b-a22f-d059d3f2560e";
               container = containers.Work.id;
@@ -409,10 +397,10 @@ in
           isEssential = true;
           position = 103;
         };
-        AppleMusic = {
-          id = "6a79ea2e-15c3-41a6-bca4-b1f9f3bb95f8";
+        Forgejo = {
+          id = "3bfec6eb-52ee-4ddb-8ad9-b36301c9340a";
           container = containers.Personal.id;
-          url = "https://music.apple.com/";
+          url = "https://git.coredev.uk/";
           isEssential = true;
           position = 104;
         };
@@ -438,6 +426,20 @@ in
           url = "https://www.google.com/";
           isEssential = true;
           position = 401;
+        };
+        "Outlook (Work)" = {
+          id = "2f0b7918-5ed2-4ca0-8696-cd0944434e5f";
+          container = containers.Work.id;
+          url = "https://owa.external.lmco.com/owa/";
+          isEssential = true;
+          position = 402;
+        };
+        MyLM = {
+          id = "c3bd2ad5-aaf6-4258-ac63-0d80fe16cb73";
+          container = containers.Work.id;
+          url = "https://lmc-wz4hr-prod-qcdjf9te.workzonehr.cfapps.us10.hana.ondemand.com/site#workzone-home&/home";
+          isEssential = true;
+          position = 403;
         };
       };
     in
