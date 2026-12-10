@@ -154,13 +154,17 @@
         };
       };
 
-      # Custom packages ('nix build .#<pkg>')
+      # Custom packages ('nix build .#<pkg>'). Only the ones the system supports: Nix's own
+      # `nix flake check --all-systems` evaluates every package of every system and fails on one
+      # that refuses (btproxy is Linux only).
       packages = libx.forAllSystems (
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
-        import ./pkgs { inherit pkgs; }
+        nixpkgs.lib.filterAttrs (_: nixpkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform) (
+          import ./pkgs { inherit pkgs; }
+        )
       );
 
       # Overlays

@@ -1,0 +1,24 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    ":timezone(Europe/London)",
+    ":semanticCommits",
+    "helpers:pinGitHubActionDigests",
+  ],
+  // Flake inputs are updated by .forgejo/workflows/flake-update.yml, one pull request each.
+  // Renovate only keeps the pinned workflow actions current (Dependabot's job on GitHub).
+  enabledManagers: ["github-actions"],
+  automerge: false,
+  rebaseWhen: "conflicted",
+  prHourlyLimit: 4,
+  dependencyDashboardTitle: "📦 Renovate Dashboard",
+  packageRules: [
+    {
+      description: "Let releases settle a week first, and group the actions",
+      matchManagers: ["github-actions"],
+      minimumReleaseAge: "7 days",
+      groupName: "actions",
+    },
+  ],
+}
