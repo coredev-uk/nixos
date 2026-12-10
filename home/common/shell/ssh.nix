@@ -11,9 +11,6 @@ let
     "# GitHub"
     "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
     ""
-    "# BitBucket"
-    "bitbucket.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIazEu89wgQZ4bqs3d63QSMzYVa0MuJ2e2gKTKqu+UUO"
-    ""
     "# AUR (fingerprint SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4, from aur.archlinux.org)"
     "aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN"
     ""
@@ -40,7 +37,6 @@ let
   # Public halves of the agent's keys (`ssh-add -L`); IdentitiesOnly offers only the matching one.
   publicKeys = {
     github = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQpQFDxvGq+x6sHldr81kFtftS6KFEzbOtoRKKTXFR7 GitHub";
-    bitbucket = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIdMAFq7cpWew49M/6U6en4t9NEy4vm12YHMHUYXC8VY BitBucket";
     aur = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBPtuX2qOFQUxuH9wR/ZavxkjCherF9sKQJb1yYML21i AUR";
     # Its authorized key (hosts/common/users/paul/default.nix).
     atlas = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFkaCsF9IeeIU3ScdvVlUMfWw6Km4i6uImVoUfZWB2vq paul@atlas";
@@ -83,12 +79,6 @@ in
         User = "git";
       }
       // identity "github";
-
-      "bitbucket.org" = {
-        User = "git";
-        HostName = "bitbucket.org";
-      }
-      // identity "bitbucket";
 
       "aur.archlinux.org" = {
         User = "aur";
