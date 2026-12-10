@@ -6,21 +6,22 @@
 #             in_cache (running store path in the cache; null = unreachable), matches_main (it is the
 #             store path CI recorded as the nix-cache/atlas status of the newest main commit whose
 #             Hosts run succeeded; null = unknown)
-#   upstream  main's flake.lock on GitHub: its nixpkgs revision, and update_available when that
+#   upstream  main's flake.lock (GitHub's mirror of git.coredev.uk): its nixpkgs revision, and update_available when that
 #             differs from the running system's
 #   cache     Attic numbers from Prometheus (attic-postgres exporter): objects, logical_bytes
 #             (uncompressed); reachable = Prometheus had them
-#   build     Hosts workflow runs on main (.github/workflows/hosts.yml; one matrix job per host, a run
-#             fails if either does; on every PR and push to main), from GitHub's API: reachable = it
+#   build     Hosts workflow runs on main (.forgejo/workflows/hosts.yml; atlas and iris, a run fails if
+#             either does; on every PR and push to main), from Forgejo's API: reachable = it
 #             answered, running = latest run not completed, main: {success (latest completed run,
 #             cancelled skipped; null if none), finished, failing_since (start of the oldest run in
 #             the unbroken failed streak; null on success), url}
-#   updates   the open lock updates from BOT Cecil, one PR per flake input (flake-update/<input>),
-#             merged by Clarence once its checks pass and its release cooldown has passed:
+#   updates   the open lock updates from bot-cecil on git.coredev.uk, one PR per flake input
+#             (flake-update/<input>), merged by Clarence once its checks pass and its release
+#             cooldown has passed:
 #             [{inputs (from its body's marker), number, url, opened_at, checks: [{name, state:
-#             success|failure|pending, since}]}], empty when none is open; checks only with gh's
-#             token (evaluate, flake-checker, poseidon, atlas required), else null; null when GitHub
-#             didn't answer
+#             success|failure|pending, since}]}], empty when none is open; checks are Forgejo's
+#             commit statuses (evaluate, atlas, iris) and, only with gh's token, GitHub's check runs
+#             on the mirrored commit (poseidon, hermes); null when Forgejo didn't answer
 #   failed_units  [{scope, name, description}] from systemctl --failed, system and user
 #             (scope "system" | "user"); null when neither manager answered
 # Epoch seconds everywhere; sizes in bytes.
@@ -28,7 +29,8 @@
 lock_url=https://raw.githubusercontent.com/coredev-uk/nixos/main/flake.lock
 cache_url=https://attic.hera.ac/coredev
 prometheus=https://prometheus.hera.ac/api/v1/query
-repo_api=https://api.github.com/repos/coredev-uk/nixos
+repo_api=https://git.coredev.uk/api/v1/repos/coredev/nixos
+github_api=https://api.github.com/repos/coredev-uk/nixos
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -46,34 +48,55 @@ if command -v gh >/dev/null && token=$(timeout 3 gh auth token 2>/dev/null) && [
 	auth=(--header "Authorization: Bearer $token")
 fi
 github() {
-	fetch --fail "${auth[@]}" --header "Accept: application/vnd.github+json" "$repo_api$1"
+	fetch --fail "${auth[@]}" --header "Accept: application/vnd.github+json" "$github_api$1"
 }
-# Hosts workflow's latest runs on main (pushes only, newest first), then the atlas store path the newest successful one recorded.
+forgejo() {
+	fetch --fail --header "Accept: application/json" "$repo_api$1"
+}
+# Hosts workflow's latest runs on main (pushes only, newest first), then the atlas store path the
+# newest successful one recorded. Forgejo's runs are written as GitHub's (status, conclusion,
+# timestamps), which the jq below reads.
 : >"$tmp/runs"
 : >"$tmp/pin"
 runs() {
-	github "/actions/workflows/hosts.yml/runs?branch=main&event=push&per_page=20" >"$tmp/runs"
+	forgejo "/actions/runs?branch=main&event=push&limit=50" |
+		jq -c '{workflow_runs: [.workflow_runs[]? | select(.workflow_id == "hosts.yml") | {
+			status: (if (.status == "running" or .status == "waiting" or .status == "blocked") then "in_progress" else "completed" end),
+			conclusion: .status, created_at: .created, updated_at: (.stopped // .updated),
+			head_sha: .commit_sha, html_url}]}' >"$tmp/runs" 2>/dev/null || : >"$tmp/runs"
 	local sha
 	sha=$(jq -r '[.workflow_runs[]? | select(.status == "completed" and .conclusion == "success")][0].head_sha // empty' "$tmp/runs" 2>/dev/null)
 	[ -n "$sha" ] || return 0
-	github "/commits/$sha/statuses?per_page=100" |
+	forgejo "/commits/$sha/statuses?limit=50" |
 		jq -r 'first(.[] | select(.context == "nix-cache/atlas") | .description) // empty' >"$tmp/pin" 2>/dev/null || true
 }
 runs &
-# The update PRs (BOT Cecil's, one per input), then their check runs.
+# The update PRs (bot-cecil's, one per input), then their checks: Forgejo's commit statuses (a
+# job reports as "<workflow> / <job> (<event>)") and, with gh's token, GitHub's check runs on the
+# mirrored commit (poseidon and hermes run there), both written as check runs.
 : >"$tmp/updates"
 updates() {
-	github '/pulls?state=open&per_page=100' |
-		jq -c '[.[] | select(.user.login == "bot-cecil[bot]" and .head.repo.full_name == .base.repo.full_name
-			and (.head.ref | startswith("flake-update/")))]' >"$tmp/updates" 2>/dev/null || return 0
-	# No answer from GitHub: leave empty; reads as unknown below.
+	forgejo '/pulls?state=open&limit=50' |
+		jq -c '[.[] | select(.user.login == "bot-cecil" and (.head.ref | startswith("flake-update/")))]' >"$tmp/updates" 2>/dev/null || return 0
+	# No answer from Forgejo: leave empty; reads as unknown below.
 	[ -s "$tmp/updates" ] || return 0
 	local number sha
 	while read -r number sha; do
 		: >"$tmp/checks-$number"
-		if [ "${#auth[@]}" -gt 0 ]; then
-			github "/commits/$sha/check-runs?per_page=100" >"$tmp/checks-$number" &
-		fi
+		{
+			forgejo "/commits/$sha/statuses?limit=50" |
+				jq -c '{check_runs: [.[]? | select(.context | test("^[^/]+ / .+ \\(.+\\)$")) | {
+					name: (.context | sub("^[^/]+ / "; "") | sub(" \\([^)]*\\)$"; "")),
+					status: (if .status == "pending" then "in_progress" else "completed" end),
+					conclusion: (if .status == "success" then "success" else "failure" end),
+					started_at: .created_at, completed_at: .updated_at}]}' >"$tmp/checks-$number.forgejo" 2>/dev/null || echo '{"check_runs":[]}' >"$tmp/checks-$number.forgejo"
+			if [ "${#auth[@]}" -gt 0 ]; then
+				github "/commits/$sha/check-runs?per_page=100" >"$tmp/checks-$number.github"
+			else
+				: >"$tmp/checks-$number.github"
+			fi
+			jq -sc '{check_runs: (.[0].check_runs + (.[1].check_runs // []))}' "$tmp/checks-$number.forgejo" "$tmp/checks-$number.github" 2>/dev/null >"$tmp/checks-$number" || : >"$tmp/checks-$number"
+		} &
 	done < <(jq -r '.[] | "\(.number) \(.head.sha)"' "$tmp/updates")
 	wait
 	jq -c '.[]' "$tmp/updates" | while read -r pr; do
@@ -182,8 +205,8 @@ jq -n \
           url: $done[0].html_url
         }
       },
-      # Every check the main ruleset requires is listed, pending until it first reports (atlas and
-      # poseidon only once Hosts starts on the commit); a re-run counts by its latest run.
+      # Every check main requires is listed, pending until it first reports (atlas, iris, poseidon
+      # and hermes only once Hosts starts on the commit); a re-run counts by its latest run.
       updates: (
         if ($ups | type) != "array" then null
         else
@@ -203,7 +226,7 @@ jq -n \
                 since: ((if .status == "completed" then .completed_at else .started_at end) | epoch)
               }]
               | group_by(.name) | map(max_by(.since // 0))) as $reported
-              | $reported + [["evaluate", "flake-checker", "poseidon", "atlas"][]
+              | $reported + [["evaluate", "atlas", "iris", "poseidon", "hermes"][]
                   | select(. as $n | $reported | all(.name != $n))
                   | {name: ., state: "pending", since: null}]
               | sort_by(.name)

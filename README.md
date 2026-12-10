@@ -2,11 +2,13 @@
 
 ### NixOS Configuration
 
-[![Flake Checks](https://img.shields.io/github/actions/workflow/status/coredev-uk/nixos/nix-check.yml?branch=main&label=flake%20checks)](https://github.com/coredev-uk/nixos/actions/workflows/nix-check.yml)
-[![Hosts](https://img.shields.io/github/actions/workflow/status/coredev-uk/nixos/hosts.yml?branch=main&label=hosts)](https://github.com/coredev-uk/nixos/actions/workflows/hosts.yml)
-[![Last commit](https://img.shields.io/github/last-commit/coredev-uk/nixos.svg)](https://github.com/coredev-uk/nixos/commits)
+[![Flake Checks](https://git.coredev.uk/coredev/nixos/actions/workflows/nix-check.yml/badge.svg?branch=main)](https://git.coredev.uk/coredev/nixos/actions?workflow=nix-check.yml)
+[![Hosts](https://git.coredev.uk/coredev/nixos/actions/workflows/hosts.yml/badge.svg?branch=main)](https://git.coredev.uk/coredev/nixos/actions?workflow=hosts.yml)
+[![Last commit](https://img.shields.io/gitea/last-commit/coredev/nixos?gitea_url=https%3A%2F%2Fgit.coredev.uk)](https://git.coredev.uk/coredev/nixos/commits/branch/main)
 
 Core's Nix flake for NixOS and macOS: one configuration per machine, from disk layout to desktop.
+
+The repository lives on [git.coredev.uk](https://git.coredev.uk/coredev/nixos); this GitHub copy is a read-only mirror, which also builds `poseidon` (macOS) and `hermes` (arm64), the two hosts that need GitHub's runners.
 
 [Hosts](#hosts) •
 [Bootstrap](#bootstrap) •
@@ -64,7 +66,7 @@ naming the overlay to remove.
 
 Every flake input is updated in its own pull request (one job does them all), so a broken input blocks only itself.
 `flake-update.yml` runs nightly (or on demand): it updates each input in a scratch lock and, for
-the ones that moved, opens or refreshes `flake-update/<input>` as `bot-cecil[bot]`, at most eight
+the ones that moved, opens or refreshes `flake-update/<input>` as `bot-cecil`, at most eight
 at a time. The pull request is written the way Renovate writes one (an update table, a rebase
 box, the `stop-updating` label) because [Clarence](https://github.com/coredev-uk/clarence) rules on
 it as on Renovate's, and nothing else merges it:
@@ -180,7 +182,7 @@ goes quiet, and node_exporter with SD card metrics (`metrics.nix`) is scraped by
 kernel, firmware and boot loader come from [nixos-raspberrypi](https://github.com/nvmd/nixos-raspberrypi),
 whose cache has the kernel built.
 
-1. Run the `Hosts` workflow by hand on main and download the `hermes-sd-image` artifact from
+1. Run the `Hosts` workflow by hand on main (on GitHub's mirror) and download the `hermes-sd-image` artifact from
    hermes' job.
 2. Write it to the SD card:
 
