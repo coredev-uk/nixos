@@ -9,7 +9,8 @@ name: "Update flake inputs"
 # Nothing here merges.
 #
 # Each night every input is updated in a scratch lock, and the ones that moved get (or refresh) a
-# pull request, at most eight open at a time. An open one is left alone while it still holds the
+# pull request, at most eight open at a time. One job does all of it, so nix is installed once; an
+# input that fails is reported at the end and doesn't stop the rest. An open one is left alone while it still holds the
 # newest commit without a conflict, while Clarence has it pinned (it is waiting out its release
 # age), and until its rebase box is ticked; Clarence ticks the box (and unpins it) on a conflict,
 # or when main gained a required check after its checks ran (a new host job never runs on an old
@@ -27,13 +28,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  plan:
+  update:
     runs-on: ubuntu-26.04
     permissions:
       contents: read
       id-token: write
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       # octo-sts token for bot-cecil (home-ops octo-sts), granted by
       # .github/chainguard/flake-update.sts.yaml. Unlike GITHUB_TOKEN, its pushes trigger checks.
@@ -52,59 +51,35 @@ jobs:
       - name: Install nix
         uses: DeterminateSystems/nix-installer-action@v23
 
-      - name: Find the inputs with updates
-        id: plan
+      - name: Update the inputs and open their pull requests
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: .github/scripts/flake-update-plan.sh
+        run: |
+          out="$RUNNER_TEMP/plan.out"
+          : >"$out"
+          GITHUB_OUTPUT="$out" .github/scripts/flake-update-plan.sh
+          matrix="$(sed -n 's/^matrix=//p' "$out")"
 
-  update:
-    needs: plan
-    if: needs.plan.outputs.matrix != '[]'
-    name: ${{ matrix.input }}
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-      id-token: write
-    strategy:
-      # One input failing to update doesn't stop the others.
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        input: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    steps:
-      - name: Generate BOT Cecil token
-        id: app-token
-        uses: octo-sts/action@v1.1.1
-        with:
-          domain: octo-sts.hera.ac
-          scope: ${{ github.repository }}
-          identity: flake-update
+          failed=()
+          for input in $(jq -r '.[]' <<<"$matrix"); do
+            echo "::group::$input"
+            out="$RUNNER_TEMP/$input.out"
+            : >"$out"
+            git checkout -- flake.lock
+            if GITHUB_OUTPUT="$out" .github/scripts/flake-update-input.sh "$input" &&
+              { [ "$(sed -n 's/^skip=//p' "$out")" = true ] ||
+                .github/scripts/flake-update-pr.sh "$input" \
+                  "$(sed -n 's/^title=//p' "$out")" "$(sed -n 's/^body-path=//p' "$out")"; }; then
+              :
+            else
+              echo "::error::$input failed"
+              failed+=("$input")
+            fi
+            echo "::endgroup::"
+          done
+          git checkout -- flake.lock
 
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - name: Install nix
-        uses: DeterminateSystems/nix-installer-action@v23
-
-      - name: Update ${{ matrix.input }}
-        id: update
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          INPUT: ${{ matrix.input }}
-        run: .github/scripts/flake-update-input.sh "$INPUT"
-
-      # sign-commits: commit goes via GitHub's API, so it's Verified as the bot.
-      - name: Open or refresh the pull request
-        if: steps.update.outputs.skip != 'true'
-        uses: peter-evans/create-pull-request@v8
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          sign-commits: true
-          branch: flake-update/${{ matrix.input }}
-          delete-branch: true
-          add-paths: flake.lock
-          commit-message: "chore(flake): update ${{ matrix.input }}"
-          title: ${{ steps.update.outputs.title }}
-          body-path: ${{ steps.update.outputs.body-path }}
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "Failed: ${failed[*]}"
+            exit 1
+          fi

@@ -62,7 +62,7 @@ naming the overlay to remove.
 
 ## Updates
 
-Every flake input is updated in its own pull request, so a broken input blocks only itself.
+Every flake input is updated in its own pull request (one job does them all), so a broken input blocks only itself.
 `flake-update.yml` runs nightly (or on demand): it updates each input in a scratch lock and, for
 the ones that moved, opens or refreshes `flake-update/<input>` as `bot-cecil[bot]`, at most eight
 at a time. The pull request is written the way Renovate writes one (an update table, a rebase
@@ -71,7 +71,7 @@ it as on Renovate's, and nothing else merges it:
 
 - Clarence holds an input until its locked commit has aged (48 h for `nixpkgs` and `unstable`, none
   for my own repositories, 72 h for the rest), then merges one update at a time, and waits for
-  `evaluate`, `flake-checker`, `atlas`, `poseidon`, `hermes` and `iris` to pass on `main` before the
+  `evaluate`, `atlas`, `poseidon`, `hermes` and `iris` to pass on `main` before the
   next. A merge that breaks `main` is reverted. The policy is `policy-nixos.json` in
   [home-ops](https://github.com/coredev-uk/home-ops/blob/main/docs/renovate-and-clarence.md).
 - `hosts.yml` builds each update (poseidon only when its system changes), pushes it to the binary
