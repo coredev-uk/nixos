@@ -83,13 +83,16 @@ Scope {
 
         // Two layers: no_screen_share (hyprland/default.nix) blacks out a layer's full box in a
         // screen share, so only the card's layer carries it and a share shows the dimmed screen
-        // around a card-sized black box. The scrim is declared first so it maps under the card.
+        // around a card-sized black box. Hyprland stacks a layer's surfaces in creation order and
+        // loading at runtime creates the card first, so the card waits for the scrim to be shown.
         Scope {
             id: layers
 
             readonly property ShellScreen targetScreen: Quickshell.screens.find(screen => screen.name === root.screenName) ?? Quickshell.screens[0]
 
             PanelWindow {
+                id: scrim
+
                 screen: layers.targetScreen
                 anchors {
                     top: true
@@ -115,6 +118,7 @@ Scope {
                 readonly property int shadowPadding: 24
 
                 screen: layers.targetScreen
+                visible: scrim.backingWindowVisible
                 // No anchors: the compositor centres the layer on the screen.
                 exclusionMode: ExclusionMode.Ignore
                 implicitWidth: card.width + shadowPadding * 2
