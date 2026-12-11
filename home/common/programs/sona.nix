@@ -5,6 +5,10 @@
   ...
 }:
 let
+  # "stable" (latest release) or "nightly" (newest published build), as zen.nix's releaseChannel.
+  # Both have the Last.fm/Discord credentials only published builds carry.
+  releaseChannel = "nightly";
+
   m = theme.meridian;
 
   # Sona needs text at 4.5:1 on all its surfaces. System `muted` (3.6:1 on ground) and `alert` (3.96:1
@@ -16,10 +20,9 @@ let
   hover = "#282e37";
 in
 {
-  # Sona (git.coredev.uk/coredev/sona-go, `nix` branch): native Apple Music client; sona-nightly
-  # is the newest build, with Last.fm/Discord credentials. Fetches the Widevine CDM itself on first
-  # start.
-  home.packages = [ inputs.sona.packages.${pkgs.stdenv.hostPlatform.system}.sona-nightly ];
+  # Sona (git.coredev.uk/coredev/sona-go): native Apple Music client. Fetches the Widevine CDM
+  # itself on first start.
+  home.packages = [ inputs.sona.packages.${pkgs.stdenv.hostPlatform.system}.${releaseChannel} ];
 
   # Meridian as a Sona theme (dark only); pick in Settings → Appearance.
   xdg.configFile."sona/themes/meridian.json".text = builtins.toJSON {

@@ -861,15 +861,16 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796945321,
-        "narHash": "sha256-soL0qv7I9m71Jxrp51MRTmTFjWrJNiPl0LbP4VZLJc0=",
-        "ref": "refs/heads/main",
-        "rev": "6c7274752d671601c8a07180284a10ab5e47617e",
-        "revCount": 686,
+        "lastModified": 1796951716,
+        "narHash": "sha256-I7n8Gp89fq1QP4rHKGkS1UEuwbmljyT6Kx4u+mgOgOc=",
+        "ref": "nix",
+        "rev": "e2a6a11733e1a75da6fd96df425769d253409841",
+        "revCount": 734,
         "type": "git",
         "url": "https://git.coredev.uk/coredev/sona-go"
       },
       "original": {
+        "ref": "nix",
         "type": "git",
         "url": "https://git.coredev.uk/coredev/sona-go"
       }
