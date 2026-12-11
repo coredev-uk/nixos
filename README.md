@@ -16,11 +16,11 @@ The repository lives on [git.coredev.uk](https://git.coredev.uk/coredev/nixos); 
 [Hosts](#hosts) •
 [Bootstrap](#bootstrap) •
 [Write-up](https://coredev.uk/projects/nixos-configuration/) •
-[Binary cache](https://github.com/coredev-uk/home-ops/blob/main/docs/nix-cache.md)
+[Binary cache](https://git.coredev.uk/coredev/home-ops/src/branch/main/docs/nix-cache.md)
 
 <br clear="left">
 
-<img src="assets/atlas.webp" alt="The atlas desktop on Hyprland: flake.nix open in Neovim on the left; on the right, fastfetch showing NixOS 26.05 with an AMD Ryzen 7 3700X and an RTX 3080, above the repository's git log.">
+<img src="assets/atlas.webp" alt="The atlas desktop on Hyprland with its Quickshell bar: on the left, fastfetch showing NixOS 26.11 on an AMD Ryzen 7 3700X and an RTX 3080, above the flake's git log of pull requests; on the right, flake.nix open in Neovim at nixosConfigurations, with atlas, athena, hermes and iris.">
 
 ## Hosts
 
