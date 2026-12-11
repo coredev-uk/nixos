@@ -1,20 +1,23 @@
 name: "Update flake inputs"
 
-# One pull request per flake input, from bot-cecil on `flake-update/<input>`, so a broken input
-# blocks only itself. The pull request is written the way Renovate writes one (the update table,
+# One pull request for every flake input that moved, from bot-cecil on `flake-update/all`, so the
+# hosts build once a night: one pull request per input queued a full Hosts build each on the
+# single nixos lane, and eight of them held main's own build for hours (2026-12-11). The pull
+# request is written the way Renovate writes a grouped one (an update table with a row per input,
 # the rebase box, the stop-updating label) because Clarence (home-ops policy-nixos.json) rules on
-# it as it does on Renovate's: it holds the input until its locked commit has aged, merges one
-# pull request at a time once Flake Checks and the atlas, iris, poseidon and hermes builds pass
-# (they also fill the cache), and checks main builds before the next. Nothing here merges.
+# it as it does on Renovate's: it holds it until every locked commit has aged, merges it once
+# Flake Checks and the atlas, iris, poseidon and hermes builds pass (they also fill the cache), and
+# checks main builds after. Nothing here merges.
 #
-# Each night every input is updated in a scratch lock, and the ones that moved get (or refresh) a
-# pull request, at most eight open at a time. One job does all of it, so nix is installed once; an
-# input that fails is reported at the end and doesn't stop the rest. An open one is left alone
-# while it still holds the newest commit without a conflict, while Clarence has it pinned (it is
-# waiting out its release age), and until its rebase box is ticked; Clarence ticks the box (and
-# unpins it) on a conflict, or when main gained a required check after its checks ran (a new host
-# job never runs on an old head), and dispatches this workflow. One whose input has nothing newer
-# any more is closed.
+# Each night every input is updated in a scratch lock to find the ones that moved; then those are
+# updated one at a time in the real lock, so an input that fails to fetch is left out (and named
+# in the pull request and the job's failure) without stopping the rest. An input that breaks the
+# build is held back by naming it in the repository variable FLAKE_UPDATE_SKIP (space-separated).
+# The open pull request is left alone while it still holds the same commits without a conflict,
+# while Clarence has it pinned (an input waiting out its release age), and until its rebase box is
+# ticked; Clarence ticks the box (and unpins it) on a conflict, or when main gained a required
+# check after its checks ran (a new host job never runs on an old head), and dispatches this
+# workflow. With nothing to update it is closed; so is any old per-input `flake-update/<input>`.
 #
 # bot-cecil's access: its Authorized Integration "nixos flake-update" (home-ops docs/forgejo.md,
 # Bots). Forgejo accepts this job's OIDC token as bot-cecil, with write:repository and write:issue
@@ -62,35 +65,31 @@ jobs:
           echo "::add-mask::$jwt"
           echo "jwt=$jwt" >>"$GITHUB_OUTPUT"
 
-      - name: Update the inputs and open their pull requests
+      - name: Update the inputs and open the pull request
         env:
           FORGEJO_TOKEN: ${{ steps.jwt.outputs.jwt }}
+          FLAKE_UPDATE_SKIP: ${{ vars.FLAKE_UPDATE_SKIP }}
         run: |
           out="$RUNNER_TEMP/plan.out"
           : >"$out"
           GITHUB_OUTPUT="$out" .forgejo/scripts/flake-update-plan.sh
-          matrix="$(sed -n 's/^matrix=//p' "$out")"
+          mapfile -t inputs < <(sed -n 's/^inputs=//p' "$out" | jq -r '.[]')
+          if [ "${#inputs[@]}" -eq 0 ]; then
+            echo "Nothing to update"
+            exit 0
+          fi
 
-          failed=()
-          for input in $(jq -r '.[]' <<<"$matrix"); do
-            echo "::group::$input"
-            out="$RUNNER_TEMP/$input.out"
-            : >"$out"
-            git checkout -- flake.lock
-            if GITHUB_OUTPUT="$out" .forgejo/scripts/flake-update-input.sh "$input" &&
-              { [ "$(sed -n 's/^skip=//p' "$out")" = true ] ||
-                .forgejo/scripts/flake-update-pr.sh "$input" \
-                  "$(sed -n 's/^title=//p' "$out")" "$(sed -n 's/^body-path=//p' "$out")"; }; then
-              :
-            else
-              echo "::error::$input failed"
-              failed+=("$input")
-            fi
-            echo "::endgroup::"
-          done
+          out="$RUNNER_TEMP/update.out"
+          : >"$out"
+          GITHUB_OUTPUT="$out" .forgejo/scripts/flake-update-input.sh "${inputs[@]}"
+          if [ "$(sed -n 's/^skip=//p' "$out")" != true ]; then
+            .forgejo/scripts/flake-update-pr.sh \
+              "$(sed -n 's/^title=//p' "$out")" "$(sed -n 's/^body-path=//p' "$out")"
+          fi
           git checkout -- flake.lock
 
-          if [ "${#failed[@]}" -gt 0 ]; then
-            echo "Failed: ${failed[*]}"
+          failed="$(sed -n 's/^failed=//p' "$out")"
+          if [ -n "$failed" ]; then
+            echo "::error::could not update: $failed"
             exit 1
           fi

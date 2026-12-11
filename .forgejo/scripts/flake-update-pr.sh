@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Usage: flake-update-pr.sh INPUT TITLE BODY_FILE
+# Usage: flake-update-pr.sh TITLE BODY_FILE
 #
 # Run at the repository root (a checkout of main's head) with lib.sh's environment (FORGEJO_TOKEN:
 # bot-cecil's), after flake-update-input.sh has left the updated flake.lock in the work tree. Puts
-# that lock on `flake-update/INPUT` as one commit on top of main's head and opens the pull request,
+# that lock on `flake-update/all` as one commit on top of main's head and opens the pull request,
 # or rewrites the open one's title and body (which also clears the rebase box).
 #
 # The branch is pushed with git over HTTPS, the token in a header only (never in the URL: it would
@@ -14,16 +14,14 @@ set -euo pipefail
 # shellcheck disable=SC1091 # lib.sh, beside this script
 . "$(dirname "$0")/lib.sh"
 
-input="$1"
-title="$2"
-body_file="$3"
-branch="flake-update/$input"
+title="$1"
+body_file="$2"
+branch="flake-update/all"
 
 base="$(git rev-parse HEAD)"
 git -c user.name=bot-cecil -c user.email=bot-cecil@noreply.git.coredev.uk commit --quiet -m "$title" flake.lock
 git -c "http.extraHeader=Authorization: Bearer $FORGEJO_TOKEN" \
 	push --quiet --force origin "HEAD:refs/heads/$branch"
-# The work tree goes back to main's head for the next input.
 git reset --quiet --hard "$base"
 
 number="$(api_pages '/pulls?state=open' | jq -r --arg b "$branch" 'first(.[] | select(.head.ref == $b) | .number) // empty')"
