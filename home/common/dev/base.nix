@@ -185,6 +185,10 @@ in
     shellcheck
     shfmt
 
+    # Custom Git
+    forgejo-cli
+    tea # Paseo's Forgejo support only reads tea's logins
+
     # Kubernetes
     kubectl
     kubernetes-helm
