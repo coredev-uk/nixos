@@ -90,49 +90,41 @@ in
 
       spaces = {
         Universal = {
-          id = "01ec42f0-1bae-4c03-9ba4-9494b5ccd9f8";
           icon = "🌐";
           container = containers.Personal.id;
           position = 1000;
           pins = {
             Outlook = {
-              id = "85fa2c24-c107-41a2-aaa4-acb9abf16486";
               container = containers.Personal.id;
               url = "https://outlook.office.com/mail/";
               position = 201;
             };
             Plex = {
-              id = "0a7c203a-c4a8-4cfd-a534-2852cc4a51c7";
               container = containers.Personal.id;
               url = "https://plex.hera.ac";
               position = 202;
             };
             Amazon = {
-              id = "699e50b2-abb3-403f-a5ec-52b474565f26";
               container = containers.Personal.id;
               url = "https://www.amazon.co.uk/";
               position = 203;
             };
             X = {
-              id = "11fde474-8d63-48af-9bc0-338ea3b1f932";
               container = containers.Personal.id;
               url = "https://x.com/";
               position = 204;
             };
             Outline = {
-              id = "f1648f48-024b-4471-af68-e3bf0b15bf44";
               container = containers.Personal.id;
               url = "https://docs.hera.ac";
               position = 205;
             };
             Typst = {
-              id = "254a2436-ae49-4ab7-a110-9189f72849d1";
               container = containers.Personal.id;
               url = "https://typst.app/";
               position = 206;
             };
             AppleMusic = {
-              id = "6a79ea2e-15c3-41a6-bca4-b1f9f3bb95f8";
               container = containers.Personal.id;
               url = "https://music.apple.com/";
               position = 207;
@@ -184,79 +176,66 @@ in
           };
         };
         Programming = {
-          id = "cdbae728-7886-4c52-9b38-4d93424a1eaf";
           icon = "💻";
           container = containers.Personal.id;
           position = 2000;
           pins = {
             Cloudflare = {
-              id = "8977af52-68e1-4aa1-9fbf-e4c1be5c0d03";
               container = containers.Personal.id;
               url = "https://dash.cloudflare.com/";
               position = 301;
             };
             MyNixOS = {
-              id = "56e19b2c-f0b9-4eb4-8f7c-227fe799b371";
               container = containers.Personal.id;
               url = "https://mynixos.com/";
               position = 303;
             };
             "nvf Configuration" = {
-              id = "64234880-c45f-460f-9b9e-c2e627542575";
               container = containers.Personal.id;
               url = "https://nvf.notashelf.dev/options.html";
               position = 304;
             };
             ProtonDB = {
-              id = "baf77b10-5045-4986-8e1e-ef7cb57ee63f";
               container = containers.Personal.id;
               url = "https://www.protondb.com/";
               position = 305;
             };
             AreWeAntiCheatYet = {
-              id = "0e13eef7-18ed-41ea-9f1c-82423ec882ff";
               container = containers.Personal.id;
               url = "https://areweanticheatyet.com/";
               position = 306;
             };
             "MDN Web Docs" = {
-              id = "b46ad31e-e4f1-4a39-8113-c50bead8f610";
               container = containers.Personal.id;
               url = "https://developer.mozilla.org/";
               position = 307;
             };
             DevDocs = {
-              id = "8bac26d4-a81c-439d-bed3-eddea780ae28";
               container = containers.Personal.id;
               url = "https://devdocs.io/";
               position = 308;
             };
             "Can I Use" = {
-              id = "f53f18f3-c268-4b8b-b5f2-62724e276d83";
               container = containers.Personal.id;
               url = "https://caniuse.com/";
               position = 309;
             };
             "Talos Docs" = {
-              id = "ed075b34-67a5-4547-a390-7b69b7fcabb2";
               container = containers.Personal.id;
               url = "https://docs.siderolabs.com/talos/";
               position = 310;
             };
             "Kubernetes Docs" = {
-              id = "620b4234-a4ef-4b74-87fe-6734bffad0a7";
               container = containers.Personal.id;
               url = "https://kubernetes.io/docs/";
               position = 311;
             };
             RegExr = {
-              id = "31a2e7ec-16e8-438f-a0d6-22e4b69f5953";
               container = containers.Personal.id;
               url = "https://regexr.com/";
               position = 312;
             };
             "JSON Formatter" = {
-              id = "4805f77b-a2dd-4c73-9659-5f1385cd11f2";
               container = containers.Personal.id;
               url = "https://jsonformatter.org/";
               position = 313;
@@ -296,31 +275,26 @@ in
           };
         };
         Work = {
-          id = "727c9903-928e-4667-9757-6a54c0b445cd";
           icon = "💼";
           container = containers.Work.id;
           position = 3000;
           pins = {
             TEMPO = {
-              id = "6a72e8fa-20f4-4c7b-a22f-d059d3f2560e";
               container = containers.Work.id;
               url = "https://tempo.external.lmco.com/fiori";
               position = 503;
             };
             "LMTalent Central" = {
-              id = "878bdfdb-db9a-46bb-bdb5-8565532b3cd8";
               container = containers.Work.id;
               url = "https://performancemanager8.successfactors.com/login?company=Lockheed";
               position = 504;
             };
             "Benefits Compass" = {
-              id = "81802c4b-523b-4ccb-9c5b-d2c31510ffad";
               container = containers.Work.id;
               url = "https://lmbenefitscompass.com/";
               position = 505;
             };
             "Legal & General" = {
-              id = "0ec95231-008d-43be-8cc5-607b97c6eded";
               container = containers.Work.id;
               url = "https://myaccount.landg.com/";
               position = 506;
@@ -377,42 +351,36 @@ in
       pins = {
         # Universal and Programming spaces
         Google = {
-          id = "8e566870-19b6-42d2-81d1-12a2880f313b";
           container = containers.Personal.id;
           url = "https://www.google.com/";
           isEssential = true;
           position = 101;
         };
         YouTube = {
-          id = "66bbbc19-aca9-42e9-bf89-e6953006696b";
           container = containers.Personal.id;
           url = "https://www.youtube.com/";
           isEssential = true;
           position = 102;
         };
         GitHub = {
-          id = "071b7d28-378a-4db4-ae58-b91af06d85aa";
           container = containers.Personal.id;
           url = "https://github.com/";
           isEssential = true;
           position = 103;
         };
         Forgejo = {
-          id = "3bfec6eb-52ee-4ddb-8ad9-b36301c9340a";
           container = containers.Personal.id;
           url = "https://git.coredev.uk/";
           isEssential = true;
           position = 104;
         };
         Dynacat = {
-          id = "a83d151a-eda8-4d53-8e8c-eb01a02b3e40";
           container = containers.Personal.id;
           url = "https://home.hera.ac/";
           isEssential = true;
           position = 105;
         };
         ProtonMail = {
-          id = "acc6e781-d6d3-4d23-858a-355553d8ba33";
           container = containers.Personal.id;
           url = "https://mail.proton.me/u/0/inbox";
           isEssential = true;
@@ -421,21 +389,18 @@ in
 
         # Work space
         "Google (Work)" = {
-          id = "79abdada-cc50-4a99-b2cc-c9bf96b4bdb0";
           container = containers.Work.id;
           url = "https://www.google.com/";
           isEssential = true;
           position = 401;
         };
         "Outlook (Work)" = {
-          id = "2f0b7918-5ed2-4ca0-8696-cd0944434e5f";
           container = containers.Work.id;
           url = "https://owa.external.lmco.com/owa/";
           isEssential = true;
           position = 402;
         };
         MyLM = {
-          id = "c3bd2ad5-aaf6-4258-ac63-0d80fe16cb73";
           container = containers.Work.id;
           url = "https://lmc-wz4hr-prod-qcdjf9te.workzonehr.cfapps.us10.hana.ondemand.com/site#workzone-home&/home";
           isEssential = true;
