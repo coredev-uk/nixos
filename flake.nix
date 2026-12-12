@@ -58,11 +58,6 @@
     nixvim.url = "github:nix-community/nixvim";
     nixvim.inputs.nixpkgs.follows = "unstable";
 
-    omp.url = "github:can1357/oh-my-pi";
-    omp.inputs.nixpkgs.follows = "unstable";
-    omp.inputs.nixpkgs-darwin-x64.follows = "unstable";
-    omp.inputs.bun2nix-darwin-x64.follows = "omp/bun2nix";
-
     # Sona (home/common/programs/sona.nix). The `nix` branch is main plus the pins of the latest
     # release and nightly, the flake's `stable` and `nightly`; main has no pins, so neither is a
     # published build there.

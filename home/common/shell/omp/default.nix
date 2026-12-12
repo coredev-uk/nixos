@@ -8,8 +8,9 @@
 let
   skills = import ./skills.nix { inherit pkgs lib inputs; };
 
-  # Read-only overlay via PI_CONFIG_FILES instead of programs.omp.settings, which overwrites
-  # ~/.omp/agent/config.yml each switch and drops omp's own writes (setupVersion, UI settings).
+  # Read-only overlay via PI_CONFIG_FILES instead of a writable ~/.omp/agent/config.yml, which
+  # a declarative copy would overwrite each switch, dropping omp's own writes (setupVersion, UI
+  # settings).
   ompConfig = (pkgs.formats.yaml { }).generate "omp-config.yml" {
     # Nerd Font glyphs (Symbols Nerd Font, installed with Ghostty).
     symbolPreset = "nerd";
@@ -24,6 +25,8 @@ let
     retry = {
       waitForUsageReset = true;
     };
+    # Pinned by nixpkgs: an update notice can't be acted on, and the check costs a request per start.
+    startup.checkUpdate = false;
     modelRoles = {
       default = "anthropic/claude-opus-5-5";
       plan = "anthropic/claude-opus-5-5:high";
@@ -46,38 +49,47 @@ let
     skills.customDirectories = [ "${skills}" ];
   };
 
+  # Desktop (Linux) only: nixpkgs' Chromium is Linux-only, and macOS runs Puppeteer's download.
+  chromium = lib.getExe pkgs.chromium;
+
+  # From nixpkgs, which cache.nixos.org has built; omp's flake builds from source.
+  #
   # Prefix PI_CONFIG_FILES so the environment's still layers on top. LD_LIBRARY_PATH unset: a
   # devenv shell's newer-glibc libs break omp's WebKit host and Nix's Chromium (`GLIBC_2.43' not
-  # found`); `devenv shell --` restores it for project commands.
-  #
-  # Thin LTO (omp's own switch for it): fat LTO's single rustc for omp-natives peaks at 8 GiB
-  # (19.3.0), past the 8Gi nixos-runner VM, and a bigger VM starves the node it lands on.
-  package = inputs.omp.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
-    withFatLto = false;
-  };
+  # found`); `devenv shell --` restores it for project commands. Node is appended for the skills'
+  # scripts, so a project's own node still wins.
+  wrapperArgs = [
+    "--prefix"
+    "PI_CONFIG_FILES"
+    ":"
+    "${ompConfig}"
+    "--unset"
+    "LD_LIBRARY_PATH"
+    "--suffix"
+    "PATH"
+    ":"
+    "${pkgs.nodejs}/bin"
+  ]
+  ++ lib.optionals meta.isDesktop [
+    # omp's browser tool; without it omp downloads its own Chrome into ~/.omp/puppeteer.
+    "--set-default"
+    "PUPPETEER_EXECUTABLE_PATH"
+    chromium
+    # Taste-skill's inspector otherwise only looks in FHS paths.
+    "--set-default"
+    "CHROME_PATH"
+    chromium
+  ];
   omp = pkgs.symlinkJoin {
-    inherit (package) name;
-    paths = [ package ];
+    inherit (pkgs.omp) name;
+    paths = [ pkgs.omp ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
-      wrapProgram $out/bin/omp --prefix PI_CONFIG_FILES : ${ompConfig} --unset LD_LIBRARY_PATH
+      wrapProgram $out/bin/omp ${lib.escapeShellArgs wrapperArgs}
     '';
   };
 in
 {
-  imports = [ inputs.omp.homeManagerModules.default ];
-
   # https://omp.sh
-  programs.omp = {
-    enable = true;
-    package = omp;
-  };
-
-  # Runs taste-skill's scripts.
-  home.packages = [ pkgs.nodejs ];
-
-  # Taste-skill's inspector otherwise only looks in FHS paths.
-  home.sessionVariables = lib.mkIf meta.isDesktop {
-    CHROME_PATH = lib.getExe pkgs.chromium;
-  };
+  home.packages = [ omp ];
 }
