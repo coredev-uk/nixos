@@ -1,8 +1,9 @@
 name: "Flake Checks"
 
 # Fast eval + flake checks (formatting) on every pull request and push to main, no host builds
-# (those are hosts.yml). On the `nix` lane, not `nixos`: that one holds a store only one job can
-# use at a time, for the host builds.
+# (those are hosts.yml). On the cluster's `ubuntu-latest-large` lane, whose Nix is the node's
+# nix-daemon (home-ops docs/forgejo.md, Runners): it substitutes from the hosts' caches
+# (hosts/default.nix) and Attic, and builds in its own sandbox.
 on:
   push:
     branches: [main]
@@ -21,19 +22,15 @@ concurrency:
 
 jobs:
   evaluate:
-    runs-on: nix
+    runs-on: ubuntu-latest-large
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # hosts/default.nix caches minus attic.hera.ac (the lane adds that itself).
+      # Stops at once: Nix and its substituters are the node's daemon's.
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-        with:
-          extra_nix_config: |
-            extra-substituters = https://nix-citizen.cachix.org https://nix-community.cachix.org
-            extra-trusted-public-keys = nix-citizen.cachix.org-1:lPMkWc2X8XD4/7YPEEwXKKBg+SVbYTVrAaLA2wQTKCo= nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=
 
       - name: Let Nix call GitHub's API with a token
         env:

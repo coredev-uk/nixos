@@ -36,7 +36,7 @@ concurrency:
 
 jobs:
   update:
-    runs-on: nix # nix flake update needs Nix; the lane installs it per job (nix-check.yml)
+    runs-on: ubuntu-latest # Nix from the node's nix-daemon (nix-check.yml)
     timeout-minutes: 60
     enable-openid-connect: true
     steps:
