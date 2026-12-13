@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 // Instant replay: gpu-screen-recorder keeps the last few minutes of the primary monitor and default
 // output in RAM; a save writes all of it, or just its end, to the recordings folder (CaptureMenu;
@@ -17,7 +18,9 @@ Singleton {
     readonly property string unit: "quickshell-replay.service"
     // Both set by default.nix, which owns them for the unit as well.
     readonly property int seconds: Number(Quickshell.env("QS_REPLAY_SECONDS"))
-    readonly property string monitor: Quickshell.env("QS_REPLAY_MONITOR")
+    // The primary screen's Hyprland description; its port can change behind the KVM switch.
+    readonly property string description: Quickshell.env("QS_REPLAY_SCREEN")
+    readonly property string monitor: Hyprland.monitors.values.find(m => m.description === description)?.name ?? "primary screen"
     readonly property bool armed: state.armed
     // The unit is running: false while it is starting or restarting after a failure.
     property bool active: false

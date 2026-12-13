@@ -1,4 +1,4 @@
-# quickshell-record --start MONITOR FILE | --replay MONITOR DIR SECONDS | --saved TITLE FILE | --failed TITLE REASON
+# quickshell-record --start MONITOR FILE | --replay DESCRIPTION DIR SECONDS | --saved TITLE FILE | --failed TITLE REASON
 # --start and --replay become gpu-screen-recorder (--start: the bar signals it by pid, SIGINT
 # finishes the file; --replay: the quickshell-replay unit, SIGUSR1 saves the buffer). --saved and
 # --failed raise notifications. gpu-screen-recorder calls back `quickshell-record FILE replay` per saved replay.
@@ -22,12 +22,19 @@ start() {
 	exec setpriv --pdeathsig INT "$recorder" -w "$1" -f 60 -a default_output -o "$2"
 }
 
-# Instant replay buffer (services/Replay.qml): last SECONDS of the monitor and default output audio,
-# in RAM at 20 Mbit/s (300 s = 750 MB), written to DIR on SIGUSR1. Buffering shares nothing.
+# Instant replay buffer (services/Replay.qml): last SECONDS of the screen with this Hyprland
+# description and default output audio, in RAM at 20 Mbit/s (300 s = 750 MB), written to DIR on
+# SIGUSR1. Buffering shares nothing. The description follows the screen across KVM ports.
 replay() {
 	require_recorder
+	local output
+	output=$(hyprctl -j monitors | jq -r --arg d "$1" 'first(.[] | select(.description == $d) | .name) // empty')
+	if [ -z "$output" ]; then
+		echo "gsr error: $1 isn't connected" >&2
+		exit 1
+	fi
 	mkdir -p "$2"
-	exec "$recorder" -w "$1" -f 60 -a default_output -c mp4 -bm cbr -q 20000 \
+	exec "$recorder" -w "$output" -f 60 -a default_output -c mp4 -bm cbr -q 20000 \
 		-r "$3" -replay-storage ram -sc "$0" -o "$2"
 }
 
@@ -69,7 +76,7 @@ case ${1:-} in
 	fi
 	;;
 *)
-	echo "usage: quickshell-record --start MONITOR FILE | --replay MONITOR DIR SECONDS | --saved TITLE FILE | --failed TITLE REASON" >&2
+	echo "usage: quickshell-record --start MONITOR FILE | --replay DESCRIPTION DIR SECONDS | --saved TITLE FILE | --failed TITLE REASON" >&2
 	exit 2
 	;;
 esac

@@ -1,8 +1,10 @@
 # Hyprland monitors per host (meta.monitors, lib/helpers.nix); the greeter uses the same layout.
+# Matched by description (make, model, serial), not port: the screens sit behind a KVM switch, so a
+# rule follows its screen whichever GPU port or cable it ends up on. `hyprctl monitors` lists them.
 {
   atlas = [
     {
-      output = "DP-1";
+      output = "desc:LG Electronics LG ULTRAGEAR 309MAYYE6A94";
       mode = "2560x1440@165";
       position = "2560x0";
       scale = 1;
@@ -11,7 +13,7 @@
       vrr = 1;
     }
     {
-      output = "DP-2";
+      output = "desc:LG Electronics LG ULTRAGEAR 012MAFCM9019";
       mode = "2560x1440@144";
       position = "0x0";
       scale = 1;

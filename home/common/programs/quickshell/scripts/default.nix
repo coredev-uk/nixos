@@ -103,6 +103,7 @@ let
     name = "quickshell-record";
     runtimeInputs = with pkgs; [
       coreutils
+      jq
       libnotify
       systemd # systemd-run
       util-linux # setpriv

@@ -11,9 +11,9 @@ let
   scripts = import ./scripts { inherit config lib pkgs; };
 
   # Replay buffer lives in RAM at 20 Mbit/s (record.sh): 300 s ≈ 750 MB. Records the primary
-  # (gaming) screen.
+  # (gaming) screen, by description: record.sh finds its port.
   replaySeconds = 300;
-  replayMonitor = (builtins.head meta.monitors).output;
+  replayScreen = lib.removePrefix "desc:" (builtins.head meta.monitors).output;
 in
 {
   programs.quickshell = {
@@ -56,7 +56,7 @@ in
       StartLimitBurst = 5;
     };
     Service = {
-      ExecStart = "${lib.getExe scripts.record} --replay ${replayMonitor} ${config.xdg.userDirs.extraConfig.RECORDINGS} ${toString replaySeconds}";
+      ExecStart = "${lib.getExe scripts.record} --replay ${lib.escapeShellArg replayScreen} ${config.xdg.userDirs.extraConfig.RECORDINGS} ${toString replaySeconds}";
       KillSignal = "SIGINT";
       Restart = "on-failure";
       RestartSec = 5;
@@ -99,7 +99,8 @@ in
     "QS_RECORDINGS_DIR=${config.xdg.userDirs.extraConfig.RECORDINGS}"
     # For the capture menu's labels.
     "QS_REPLAY_SECONDS=${toString replaySeconds}"
-    "QS_REPLAY_MONITOR=${replayMonitor}"
+    # Quoted: systemd splits Environment= on spaces.
+    "\"QS_REPLAY_SCREEN=${replayScreen}\""
   ];
 
   home.packages = [
