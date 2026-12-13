@@ -7,7 +7,9 @@
 #
 # Nothing is built twice: both sides are realised with `nix build`, which only substitutes (the
 # head was just built here or is in the cache; the base was built on main and is in the cache, or
-# already in this runner's store). A side that can't be had says so instead of building it.
+# already in this runner's store). A side that can't be had says so instead of building it. Both
+# sides stay rooted in a directory under TMPDIR until the script exits: with a shared nix-daemon,
+# point TMPDIR where the daemon can resolve the roots (hosts.yml).
 #
 # MAX_LINES (default 120) caps the package lines of a target; FULL_OUT, when set, gets the
 # uncapped Markdown (for the job summary). Plain bash 3 and jq only: it also runs on macOS.
@@ -17,6 +19,8 @@ set -uo pipefail
 head_json="$1"
 base_json="$2"
 max_lines="${MAX_LINES:-120}"
+roots="$(mktemp -d)"
+trap 'rm -rf "$roots"' EXIT
 
 # bytes -> "1.5 GiB"; signed with delta (+/-) when $2 is "delta".
 size() {
@@ -41,7 +45,7 @@ one() {
 		printf -- '- `%s`: unchanged.\n' "$name"
 		return
 	fi
-	err="$(nix build --no-link --max-jobs 0 "$base" "$head" 2>&1 >/dev/null)" || {
+	err="$(nix build --out-link "$roots/$name" --max-jobs 0 "$base" "$head" 2>&1 >/dev/null)" || {
 		printf -- '- `%s`: no closure diff, a side is not in the cache or this store: %s\n' "$name" "$(printf '%s' "$err" | tail -n1)"
 		return
 	}
