@@ -15,10 +15,11 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Newer push supersedes a running check.
+# A newer push to a pull request supersedes its running check. Main runs are never cancelled:
+# Clarence judges each merge by the checks on its own merge commit.
 concurrency:
   group: ${{ forgejo.workflow }}-${{ forgejo.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ forgejo.event_name == 'pull_request' }}
 
 jobs:
   evaluate:
