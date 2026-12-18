@@ -20,6 +20,10 @@
     "nvme_core.default_ps_max_latency_us=0"
   ];
 
+  # RTL8153 behind the KVM's USB hub: link up but no DHCP server on it, so NetworkManager
+  # retried "Wired connection 1" every ~45s. enp7s0 carries all traffic.
+  networking.networkmanager.unmanaged = [ "mac:00:e0:4c:1e:29:b8" ];
+
   # Headset battery for the quickshell panel; udev rules give the user hidraw access.
   environment.systemPackages = [ pkgs.headsetcontrol ];
   services = {
