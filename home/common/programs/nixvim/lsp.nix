@@ -112,7 +112,7 @@
 
     extraPackages = with pkgs; [
       fd # Required by snacks.picker / snacks.explorer
-      ripgrep # Required by snacks.picker grep (not in PATH on darwin)
+      ripgrep # Required by snacks.picker grep
       prettierd # conform formatter (formatting.nix)
       eslint_d # conform formatter + nvim-lint linter
     ];

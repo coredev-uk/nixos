@@ -12,24 +12,23 @@
     run /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
   '';
 
-  # Spotlight's menu bar icon.
-  targets.darwin.defaults."com.apple.Spotlight"."NSStatusItem VisibleCC Item-0" = false;
+  targets.darwin.defaults = {
+    # Spotlight's menu bar icon.
+    "com.apple.Spotlight"."NSStatusItem VisibleCC Item-0" = false;
 
-  # Tailscale (standalone) logs in to Headscale via system policy, no manual login-server step.
-  targets.darwin.defaults."io.tailscale.ipn.macsys".LoginURL = "https://hs.hera.ac";
-
-  # Tailscale's own "Launch at Login" fails on macOS 27 (tailscale/tailscale#18042). Drop once the
-  # cask ships the SMAppService.mainApp fix (1.105+). -g: don't steal focus.
-  launchd.agents.tailscale-app = {
-    enable = true;
-    config = {
-      ProgramArguments = [
-        "/usr/bin/open"
-        "-g"
-        "-a"
-        "/Applications/Tailscale.app"
-      ];
-      RunAtLoad = true;
+    # Tailscale (standalone): Headscale login via system policy, no manual login-server step. Its
+    # own updater, as the cask is never upgraded (onActivation.upgrade is off), and start at login
+    # (its SMAppService fix, 1.106.3+).
+    "io.tailscale.ipn.macsys" = {
+      LoginURL = "https://hs.hera.ac";
+      SUEnableAutomaticChecks = true;
+      SUAutomaticallyUpdate = true;
+      TailscaleStartOnLogin = true;
+    };
+    # MediaMate's Sparkle updater, for the same reason.
+    "com.tweety.MediaMate" = {
+      SUEnableAutomaticChecks = true;
+      SUAutomaticallyUpdate = true;
     };
   };
 }

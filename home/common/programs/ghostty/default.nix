@@ -44,9 +44,6 @@ in
     settings = shared.settings // {
       theme = "meridian";
       confirm-close-surface = false;
-      # Alt chords for zellij.
-      macos-option-as-alt = lib.mkIf meta.isDarwin true;
-
       # Tabs/splits are zellij's (../../shell/zellij.nix): release the keys it binds.
       keybind = map (key: "${key}=unbind") (
         if meta.isDarwin then

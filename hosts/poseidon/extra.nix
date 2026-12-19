@@ -1,4 +1,9 @@
-{ meta, ... }:
+{
+  lib,
+  meta,
+  pkgs,
+  ...
+}:
 {
   # Determinate Nix manages the install (more resilient across macOS upgrades). Before the first
   # `darwin-rebuild switch`:
@@ -7,12 +12,22 @@
 
   nix-homebrew = {
     enable = true;
-    enableRosetta = true;
     user = meta.username;
     autoMigrate = true;
     # Only casks: /opt/homebrew/bin is empty and `brew` is already on PATH.
     enableZshIntegration = false;
+    # In the brew wrapper, so activation and manual use both skip analytics: `brew analytics off`
+    # can't persist, nix-homebrew's stand-in repository has no .git/config to store it in.
+    extraEnv.HOMEBREW_NO_ANALYTICS = "1";
   };
+
+  # NixOS hosts' ripgrep, rsync and wget (hosts/common/base/packages.nix): macOS has no ripgrep or
+  # wget, and its rsync is openrsync.
+  environment.systemPackages = with pkgs; [
+    ripgrep
+    rsync
+    wget
+  ];
 
   # reattach: Touch ID inside zellij/tmux.
   security.pam.services.sudo_local = {
@@ -20,21 +35,106 @@
     reattach = true;
   };
 
-  # Name used by `nh darwin switch`/darwin-rebuild to find darwinConfigurations.poseidon.
+  # Name used by `nh darwin switch`/darwin-rebuild to find darwinConfigurations.poseidon; the
+  # computer name is what Finder, AirDrop and sharing show.
   networking = {
     hostName = meta.hostname;
     localHostName = meta.hostname;
+    computerName = meta.hostname;
+    applicationFirewall.enable = true;
+  };
+
+  # Remote Login is macOS's to toggle; keys only, as the NixOS hosts (hosts/common/services/openssh.nix).
+  services.openssh.extraConfig = ''
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    PermitRootLogin no
+    AllowUsers ${meta.username}
+  '';
+
+  # nix-darwin's nh.clean, nix.gc and nix.optimise need nix.enable, which Determinate disables, and
+  # Determinate's own collector only runs when the disk is nearly full and never drops generations.
+  # This is nh.clean's daemon on Determinate's nix; `clean all` covers the user profiles too.
+  launchd.daemons.nh-clean = {
+    path = [
+      "/nix/var/nix/profiles/default/bin"
+      "/usr/bin"
+      "/bin"
+    ];
+    command = "${lib.getExe pkgs.nh} clean all --keep 3 --keep-since 3d --optimise";
+    serviceConfig = {
+      StartCalendarInterval = [
+        {
+          Weekday = 1;
+          Hour = 12;
+          Minute = 0;
+        }
+      ];
+      WorkingDirectory = "/var/root";
+      StandardOutPath = "/var/log/nh-clean.log";
+      StandardErrorPath = "/var/log/nh-clean.log";
+      LowPriorityIO = true;
+      LowPriorityBackgroundIO = true;
+      ProcessType = "Background";
+    };
   };
 
   system.defaults = {
     finder = {
       AppleShowAllFiles = true;
       FXPreferredViewStyle = "Nlsv";
+      FXRemoveOldTrashItems = true;
     };
-    NSGlobalDomain.AppleShowAllExtensions = true;
+    NSGlobalDomain = {
+      AppleShowAllExtensions = true;
+      AppleInterfaceStyle = "Dark";
+    };
     dock = {
       show-recents = false;
       tilesize = 80;
+      # Bottom left: display sleep.
+      wvous-bl-corner = 10;
+      persistent-apps =
+        let
+          hmApp = name: "${meta.homeDirectory}/Applications/Home Manager Apps/${name}.app";
+        in
+        [
+          "/System/Applications/Apps.app"
+          "/Applications/Safari.app"
+          (hmApp "Zen Browser (Twilight)")
+          (hmApp "Ghostty")
+          "/System/Applications/Messages.app"
+          "/System/Applications/Mail.app"
+          "/Applications/Proton Mail.app"
+          "/System/Applications/Maps.app"
+          "/System/Applications/Photos.app"
+          "/System/Applications/FaceTime.app"
+          "/System/Applications/Phone.app"
+          "/System/Applications/Reminders.app"
+          "/System/Applications/TV.app"
+          "/System/Applications/Music.app"
+          "/Applications/Infuse.app"
+          (hmApp "Discord")
+          (hmApp "Paseo")
+        ];
+      persistent-others = [
+        {
+          folder = {
+            path = "${meta.homeDirectory}/Downloads";
+            arrangement = "date-added";
+            displayas = "stack";
+            showas = "fan";
+          };
+        }
+      ];
+    };
+    screencapture.target = "clipboard";
+    WindowManager.EnableTiledWindowMargins = false;
+    SoftwareUpdate.AutomaticallyInstallMacOSUpdates = true;
+    CustomUserPreferences = {
+      # Don't reopen windows at login.
+      "com.apple.loginwindow".TALLogoutSavesState = false;
+      "com.apple.AdLib".allowApplePersonalizedAdvertising = false;
     };
   };
 
@@ -53,7 +153,8 @@
     onActivation = {
       autoUpdate = false; # slow tap refresh on every rebuild
       upgrade = false;
-      cleanup = "zap";
+      # Not "zap": that also deletes a dropped cask's ~/Library data (Proton Pass, Mail).
+      cleanup = "uninstall";
     };
 
     casks = [
@@ -66,5 +167,12 @@
       # Standalone variant; two tailscaleds (with services.tailscale) fight over tunnel and DNS.
       "tailscale-app"
     ];
+
+    # Installed through pkgs.mas; App Store apps are never uninstalled when dropped.
+    masApps = {
+      "HP Smart" = 1474276998;
+      Infuse = 1136220934;
+      "Proton Pass for Safari" = 6502835663;
+    };
   };
 }

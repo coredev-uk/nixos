@@ -3,12 +3,7 @@
   programs.nh = {
     enable = true;
     flake = "${meta.flakePath}";
-    # NixOS hosts clean system-wide (hosts/common/base); nix-darwin's nh.clean needs nix.enable,
-    # which Determinate Nix disables.
-    clean = {
-      enable = meta.isDarwin;
-      dates = "weekly";
-      extraArgs = "--keep 3 --keep-since 3d";
-    };
+    # Cleaning is system-wide: hosts/common/base (NixOS) and hosts/poseidon/extra.nix (nix-darwin's
+    # nh.clean needs nix.enable, which Determinate Nix disables).
   };
 }

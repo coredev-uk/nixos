@@ -133,6 +133,39 @@ sudo sbctl setup --migrate
 </details>
 
 <details>
+<summary>Setting up poseidon (macOS)</summary>
+
+poseidon is a MacBook Pro on nix-darwin, with Determinate Nix managing Nix itself and
+nix-homebrew the casks and App Store apps (`hosts/poseidon/extra.nix`).
+
+1. Install [Determinate Nix](https://docs.determinate.systems/) (its `.pkg`, or the curl line in
+   `extra.nix`) and sign in to the App Store.
+2. Clone this repository to `~/.dotfiles` and switch once with the pinned nix-darwin; from then
+   on `nh darwin switch`:
+
+   ```sh
+   nix build .#darwinConfigurations.poseidon.system
+   sudo ./result/sw/bin/darwin-rebuild switch --flake .#poseidon
+   ```
+
+   Give the terminal App Management (System Settings → Privacy & Security) first: Home Manager
+   copies its apps into `~/Applications/Home Manager Apps` and stops without it.
+
+3. Proton Pass: sign in, enable its SSH agent (Settings → SSH agent) and Start at login.
+4. The Forgejo YubiKeys: `ssh-keygen -K` with each key in, renamed to
+   `~/.ssh/id_ed25519_sk_forgejo` and `~/.ssh/id_ed25519_sk_forgejo_backup`.
+5. Approve Tailscale's system extension; it logs in to Headscale (`hs.hera.ac`) by policy. Give
+   Vicinae Accessibility.
+6. Microsoft Defender scans `/nix` in real time, which slows store unpacking. Exclude it once
+   (`mdatp` is too slow to run on every switch):
+
+   ```sh
+   sudo mdatp exclusion folder add --path /nix/
+   ```
+
+</details>
+
+<details>
 <summary>Setting up athena (Windows and NixOS-WSL)</summary>
 
 athena is atlas's Windows install on the other drive: gaming first, plus Sona's Windows build
