@@ -47,7 +47,7 @@
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
     nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
 
-    nixcord.url = "github:FlameFlag/nixcord";
+    nixcord.url = "github:4evy/nixcord";
     nixcord.inputs.nixpkgs.follows = "unstable";
     # Only nixcord's own tests/CI shell. `nixpkgs-packages` stays pinned: it asserts an exact Node.js.
     nixcord.inputs.home-manager.follows = "home-manager";

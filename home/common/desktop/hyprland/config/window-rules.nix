@@ -163,7 +163,7 @@ _: {
 
     # Stay opaque when unfocused (e.g. while screensharing)
     {
-      match.class = "^(discord|teams-for-linux)$";
+      match.class = "^(discord|com\\.discord\\.libdiscord|teams-for-linux)$";
       opacity = "1.0 override 1.0 override";
     }
   ];

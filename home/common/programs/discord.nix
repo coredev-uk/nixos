@@ -1,5 +1,6 @@
 {
   inputs,
+  pkgs,
   theme,
   ...
 }:
@@ -153,9 +154,19 @@ in
     enable = true;
 
     discord = {
-      enable = true;
-      krisp.enable = true;
-      vencord.enable = true;
+      electron = {
+        enable = true;
+        clientMod = "vencord";
+        krisp.enable = true;
+      };
+
+      # Discord's native Rust client, beside the Electron one, unmodded: Vencord and Quick CSS don't
+      # load in it. Stable, the channel Nitro early access ships; a build expires two weeks after
+      # release, so it lives on the nightly flake update moving nixcord, which tracks Discord's.
+      phoenix = {
+        enable = true;
+        package = inputs.nixcord.packages.${pkgs.stdenv.hostPlatform.system}.discord-phoenix-stable;
+      };
     };
 
     inherit quickCss;
