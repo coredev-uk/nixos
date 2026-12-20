@@ -60,7 +60,7 @@ in
           on-timeout = "quickshell-lock --grace 10";
         }
         {
-          timeout = 330; # 5.5 minutes
+          timeout = 330; # 5.5 minutes; the lock blanks 30 s after its last input too (LockContext.qml)
           on-timeout = dpms "disable";
           on-resume = "${dpms "enable"} && set-brightness-all 100%";
         }

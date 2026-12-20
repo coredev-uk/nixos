@@ -16,6 +16,15 @@ Item {
 
     readonly property real clockSize: Math.round(300 * s)
     readonly property bool engaged: context.active && !context.unlocking
+    // At rest the time and date line step around a 3 × 3 grid as each minute turns, so the big
+    // bright figures never hold the same pixels long enough to leave a ghost (IPS image retention).
+    // Engaged, they return to the margin so the time sits over the password field.
+    readonly property real shift: Math.round(12 * s)
+    readonly property point drift: {
+        const steps = [[0, 0], [1, -1], [-1, 1], [1, 1], [-1, -1], [0, 1], [1, 0], [0, -1], [-1, 0]];
+        const [dx, dy] = steps[Math.floor(clock.date.getTime() / 60000) % steps.length];
+        return Qt.point(dx * shift, dy * shift);
+    }
 
     // wlsunset's location, set by the lock and greeter wrappers.
     readonly property real latitude: parseFloat(Quickshell.env("QS_LATITUDE") ?? "")
@@ -26,6 +35,25 @@ Item {
 
     function dayFraction(date: date): real {
         return (date.getHours() * 60 + date.getMinutes()) / 1440;
+    }
+
+    transform: Translate {
+        x: root.engaged ? 0 : root.drift.x
+        y: root.engaged ? 0 : root.drift.y
+
+        Behavior on x {
+            NumberAnimation {
+                duration: Theme.durationMove
+                easing.type: Theme.easing
+            }
+        }
+
+        Behavior on y {
+            NumberAnimation {
+                duration: Theme.durationMove
+                easing.type: Theme.easing
+            }
+        }
     }
 
     SystemClock {

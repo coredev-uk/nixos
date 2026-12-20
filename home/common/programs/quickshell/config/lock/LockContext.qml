@@ -10,6 +10,8 @@ AuthContext {
 
     // Wall-clock deadline: it keeps running through suspend, so a sleep inside the window can't carry it to the wake.
     readonly property real graceSeconds: parseFloat(Quickshell.env("QS_LOCK_GRACE")) || 0
+    // Set when the lock turned the screens off (the 30 s IdleMonitor below).
+    property bool screensOff: false
 
     checking: pam.active
     graceUntil: Date.now() + graceSeconds * 1000
@@ -62,6 +64,25 @@ AuthContext {
         onIsIdleChanged: {
             if (!isIdle && root.graceOpen && Date.now() < root.graceUntil && !root.unlocking)
                 root.succeed();
+        }
+    }
+
+    // Screens off after 30 s without input on the lock, however it was locked (hypridle only blanks
+    // 5.5 min after the last input), so the clock doesn't sit on the panel. Hyprland's
+    // key_press_enables_dpms / mouse_move_enables_dpms wake them; the enable here is a backstop.
+    IdleMonitor {
+        enabled: !root.unlocking
+        timeout: 30
+        respectInhibitors: false
+
+        onIsIdleChanged: {
+            if (isIdle) {
+                root.screensOff = true;
+                Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "disable" })']);
+            } else if (root.screensOff) {
+                root.screensOff = false;
+                Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "enable" })']);
+            }
         }
     }
 }
