@@ -88,8 +88,104 @@ let
       wrapProgram $out/bin/omp ${lib.escapeShellArgs wrapperArgs}
     '';
   };
+
+  # omp never deletes sessions itself: `omp gc` only gzips cold transcripts and leaves their
+  # artifact trees (subagents, tool output), which are the bulk, and `gc.autoCompress` is
+  # APFS/NTFS only. Sessions idle this long go, along with everything that references them.
+  retainDays = 14;
+
+  ompPrune = pkgs.writeShellApplication {
+    name = "omp-prune";
+    runtimeInputs = [
+      omp
+    ]
+    ++ (with pkgs; [
+      coreutils
+      findutils
+      gnugrep
+      gnused
+      lsof
+    ]);
+    text = ''
+      sessions="$HOME/.omp/agent/sessions"
+      minutes=${toString (retainDays * 24 * 60)}
+      [[ -d $sessions ]] || exit 0
+
+      # A running omp holds its transcripts open, so a session left open in a terminal survives
+      # however long it idles. Keyed `<project>/<session>` for subagent transcripts too.
+      open=$(lsof -nP -Fn -u "$(id -u)" 2>/dev/null \
+        | sed -n "s|^n$sessions/||p" | cut -d/ -f1-2 | sed 's/\.jsonl$//' | sort -u) || true
+
+      # A session is its transcript, artifact tree and lock; the newest write among them counts.
+      files() { printf '%s\n' "$1.jsonl" "$1" "''${1%/*}/.''${1##*/}.jsonl.lock.os"; }
+      stale() {
+        local f
+        while IFS= read -r f; do
+          [[ -e $f && -n $(find "$f" -mmin -"$minutes" -print -quit) ]] && return 1
+        done < <(files "$1")
+        ! grep -qxF -- "''${1#"$sessions"/}" <<<"$open"
+      }
+
+      pruned=0
+      # Includes the leftovers of a partly deleted session: a lone artifact tree or lock.
+      while IFS= read -r session; do
+        stale "$session" || continue
+        files "$session" | xargs -d '\n' rm -rf --
+        pruned=$((pruned + 1))
+      done < <(find "$sessions" -mindepth 2 -maxdepth 2 \
+        \( -name '*.jsonl' -o -name '.*.jsonl.lock.os' -o -type d \) \
+        | sed 's|/\.\([^/]*\)\.jsonl\.lock\.os$|/\1|; s/\.jsonl$//' | sort -u)
+
+      find "$sessions" -mindepth 1 -maxdepth 1 -type d -empty -delete
+      echo "pruned $pruned sessions idle over ${toString retainDays} days"
+
+      # After the prune, so blobs only the pruned sessions referenced are swept in the same run.
+      omp gc --apply --blobs --wal --stale
+    '';
+  };
 in
 {
   # https://omp.sh
-  home.packages = [ omp ];
+  home.packages = [
+    omp
+    ompPrune
+  ];
+
+  systemd.user = lib.mkIf (!meta.isDarwin) {
+    services.omp-prune = {
+      Unit.Description = "Delete omp sessions idle over ${toString retainDays} days";
+      Service = {
+        Type = "oneshot";
+        ExecStart = lib.getExe ompPrune;
+        Nice = 19;
+        CPUSchedulingPolicy = "idle";
+        IOSchedulingClass = "idle";
+      };
+    };
+    timers.omp-prune = {
+      Unit.Description = "Delete omp sessions idle over ${toString retainDays} days, daily";
+      # Persistent: a day the machine was off runs at the next boot.
+      Timer = {
+        OnCalendar = "daily";
+        Persistent = true;
+      };
+      Install.WantedBy = [ "timers.target" ];
+    };
+  };
+
+  launchd.agents.omp-prune = lib.mkIf meta.isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [ (lib.getExe ompPrune) ];
+      # launchd runs a calendar job missed while asleep on wake.
+      StartCalendarInterval = [
+        {
+          Hour = 4;
+          Minute = 0;
+        }
+      ];
+      ProcessType = "Background";
+      LowPriorityIO = true;
+    };
+  };
 }
