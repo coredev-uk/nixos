@@ -27,6 +27,16 @@ let
     };
     # Pinned by nixpkgs: an update notice can't be acted on, and the check costs a request per start.
     startup.checkUpdate = false;
+    # Local voice loop: hold Space to dictate (sent on release), final replies read aloud. Models
+    # (fluid-speech-pro, phonon-31m) download into ~/.omp/agent on first use or `omp setup speech`.
+    stt = {
+      enabled = true;
+      submitTrigger = "release";
+    };
+    speech = {
+      enabled = true;
+      mode = "yield";
+    };
     modelRoles = {
       default = "anthropic/claude-opus-5-5";
       plan = "anthropic/claude-opus-5-5:high";
@@ -69,6 +79,13 @@ let
     "PATH"
     ":"
     "${pkgs.nodejs}/bin"
+  ]
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    # The speech workers' prebuilt sherpa-onnx/onnxruntime addons dlopen libstdc++, which NixOS
+    # has no FHS path for; omp adds this to LD_LIBRARY_PATH for those workers only.
+    "--set-default"
+    "OMP_NATIVE_LIBRARY_PATH"
+    (lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib ])
   ]
   ++ lib.optionals meta.isDesktop [
     # omp's browser tool; without it omp downloads its own Chrome into ~/.omp/puppeteer.
