@@ -9,7 +9,8 @@ let
   # back and goes on sending over a link the primary screen (VRR, Adaptive-Sync Extended) never
   # trained. That screen then drops the link itself about 30 s later and flashes black about six
   # times while it relinks. Turning it off and on right after the switch retrains the link at once:
-  # one blink instead. The KVM's USB3 hub (0bda:0411) reappearing is the switch back.
+  # one blink instead. The KVM's USB2 hub (0bda:5411) reappearing is the switch back; its USB3 hub
+  # (0bda:0411) also drops and comes back on its own every few minutes, so it can't be the trigger.
   kvmRelink = pkgs.writeShellApplication {
     name = "kvm-relink";
     runtimeInputs = [
@@ -44,7 +45,7 @@ let
           ACTION=*) action=''${line#ACTION=} ;;
           PRODUCT=*) product=''${line#PRODUCT=} ;;
           "")
-            if [ "$action" = add ] && [[ $product == bda/411/* ]]; then
+            if [ "$action" = add ] && [[ $product == bda/5411/* ]]; then
               relink
             fi
             action="" product=""
