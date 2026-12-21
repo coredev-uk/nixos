@@ -146,6 +146,25 @@
     promptInit = "";
   };
 
+  # A fresh Xcode blocks every `brew` call until its license is accepted, failing `brew bundle`'s
+  # cleanup; preActivation runs before Homebrew, so the switch after mas installs Xcode passes.
+  # Xcode ships without the Metal compiler; it is a separate component download.
+  system.activationScripts.preActivation.text = ''
+    if [ -d /Applications/Xcode.app ]; then
+      if [ "$(/usr/bin/xcode-select -p)" != /Applications/Xcode.app/Contents/Developer ]; then
+        /usr/bin/xcode-select -s /Applications/Xcode.app
+      fi
+      if ! /usr/bin/xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1; then
+        echo "accepting the Xcode license and running first launch..." >&2
+        /usr/bin/xcodebuild -runFirstLaunch
+      fi
+      if ! /usr/bin/xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+        echo "downloading the Metal toolchain..." >&2
+        /usr/bin/xcodebuild -downloadComponent metaltoolchain
+      fi
+    fi
+  '';
+
   # Apps that self-update straight into /Applications go through Homebrew (split: darwin-apps.nix).
   homebrew = {
     enable = true;
@@ -173,6 +192,7 @@
       "HP Smart" = 1474276998;
       Infuse = 1136220934;
       "Proton Pass for Safari" = 6502835663;
+      Xcode = 497799835;
     };
   };
 }
