@@ -20,7 +20,9 @@ Singleton {
     readonly property int seconds: Number(Quickshell.env("QS_REPLAY_SECONDS"))
     // The primary screen's Hyprland description; its port can change behind the KVM switch.
     readonly property string description: Quickshell.env("QS_REPLAY_SCREEN")
-    readonly property string monitor: Hyprland.monitors.values.find(m => m.description === description)?.name ?? "primary screen"
+    // Its port now; empty while it is disconnected.
+    readonly property string port: Hyprland.monitors.values.find(m => m.description === description)?.name ?? ""
+    readonly property string monitor: port || "primary screen"
     readonly property bool armed: state.armed
     // The unit is running: false while it is starting or restarting after a failure.
     property bool active: false
@@ -93,6 +95,23 @@ Singleton {
         why.run(["sh", "-c", `journalctl --user -u ${unit} -n 40 -o cat | grep -i error | tail -n 1`]);
     }
 
+    // The recorder captures the port it was started on, by name. A screen that drops off and comes
+    // back on the same port is picked up again, but the KVM switch can bring it back on another
+    // port and put the other screen on the old one: then restart the unit, which looks the screen
+    // up again. That empties the buffer, which by then holds the wrong screen.
+    onPortChanged: follow()
+    onArmedChanged: follow()
+
+    function follow() {
+        if (!armed || port === "")
+            return;
+        // MainPID is the recorder (record.sh execs it); 0 while the unit is down or between
+        // restarts, when the next start looks the screen up anyway.
+        follower.run(["sh", "-c", `pid=$(systemctl --user show -p MainPID --value ${unit})
+[ "$pid" -gt 0 ] || exit 0
+grep -qzxF -- "$1" /proc/$pid/cmdline || systemctl --user restart ${unit}`, "sh", port]);
+    }
+
     // Runs whichever command it is given, one at a time: one given while another runs waits for
     // it (like Brightness's writer) instead of being dropped. Once each has finished, the unit's
     // state is read.
@@ -124,6 +143,11 @@ Singleton {
 
     Command {
         id: saver
+    }
+
+    Command {
+        id: follower
+        onExited: status.running = true
     }
 
     Command {

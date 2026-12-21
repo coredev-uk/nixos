@@ -24,7 +24,8 @@ start() {
 
 # Instant replay buffer (services/Replay.qml): last SECONDS of the screen with this Hyprland
 # description and default output audio, in RAM at 20 Mbit/s (300 s = 750 MB), written to DIR on
-# SIGUSR1. Buffering shares nothing. The description follows the screen across KVM ports.
+# SIGUSR1. Buffering shares nothing. The port is looked up once; when the KVM switch moves the
+# screen to another one, services/Replay.qml restarts the unit to look it up again.
 replay() {
 	require_recorder
 	local output
