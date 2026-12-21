@@ -43,11 +43,16 @@ if ([Environment]::GetEnvironmentVariable('VICINAE_OVERRIDES', 'User') -ne $vici
   if ($Test) { Write-Host 'differs: VICINAE_OVERRIDES' }
   else { [Environment]::SetEnvironmentVariable('VICINAE_OVERRIDES', $vicinaeOverrides, 'User') }
 }
-# Fonts: file in the user's font folder, name in the registry.
+# Fonts: file in the user's font folder, name in the registry. Windows keeps a loaded font's file
+# open, so each version gets its own file (<name>-<hash>.<ext>) and the registry moves to it.
 $fontDir = "$env:LOCALAPPDATA\Microsoft\Windows\Fonts"
 $fontKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+$fonts = @{}
 foreach ($font in Get-ChildItem "$rendered\fonts") {
-  $files[$font.FullName] = Join-Path $fontDir $font.Name
+  $hash = (Get-FileHash -LiteralPath $font.FullName).Hash.Substring(0, 8).ToLower()
+  $dest = Join-Path $fontDir "$($font.BaseName)-$hash$($font.Extension)"
+  $files[$font.FullName] = $dest
+  $fonts[$dest] = $font
 }
 
 # Zen (home/common/programs/zen.nix): policies go in the install; user.js and containers.json in
@@ -81,10 +86,31 @@ foreach ($src in $files.Keys) {
     Copy-Item -LiteralPath $src -Destination $dest -Force
     Write-Host "wrote $dest"
   }
-  if (-not $Test -and (Split-Path $dest) -eq $fontDir) {
-    $name = "$([IO.Path]::GetFileNameWithoutExtension($dest)) (TrueType)"
+  if (-not $Test -and $fonts.Contains($dest)) {
+    $name = "$($fonts[$dest].BaseName) (TrueType)"
     if ((Get-ItemProperty $fontKey -Name $name -ErrorAction SilentlyContinue).$name -ne $dest) {
       New-ItemProperty $fontKey -Name $name -Value $dest -PropertyType String -Force | Out-Null
+    }
+  }
+}
+
+# The fonts' earlier files, unregistered above: deleted, or at the next boot while still loaded.
+if (-not $Test) {
+  Add-Type -Namespace Win32 -Name Kernel32 -MemberDefinition '[DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] public static extern bool MoveFileEx(string from, string to, int flags);'
+  foreach ($dest in $fonts.Keys) {
+    $font = $fonts[$dest]
+    $earlier = '^' + [regex]::Escape($font.BaseName) + '(-[0-9a-f]{8})?' + [regex]::Escape($font.Extension) + '$'
+    foreach ($old in Get-ChildItem -LiteralPath $fontDir -File | Where-Object { $_.Name -match $earlier -and $_.FullName -ne $dest }) {
+      try {
+        [IO.File]::Delete($old.FullName)
+        Write-Host "removed $($old.FullName)"
+      } catch [IO.IOException] {
+        # MOVEFILE_DELAY_UNTIL_REBOOT; needs the elevation apply.ps1 runs with.
+        if (-not [Win32.Kernel32]::MoveFileEx($old.FullName, $null, 4)) {
+          throw [ComponentModel.Win32Exception]::new()
+        }
+        Write-Host "removing $($old.FullName) at the next boot (still loaded)"
+      }
     }
   }
 }
