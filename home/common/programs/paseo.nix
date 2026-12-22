@@ -70,7 +70,7 @@ let
         id = "plan";
         name = "Plan";
         provider = "omp";
-        model = "anthropic/claude-opus-5-5";
+        model = "anthropic/claude-opus-5-6";
         modeId = "ask";
         thinkingOptionId = "high";
         notes = "Investigates and writes a plan for the operator to approve before anything changes; every write and command asks first.";
@@ -80,7 +80,7 @@ let
         id = "review";
         name = "Review";
         provider = "omp";
-        model = "anthropic/claude-opus-5-5";
+        model = "anthropic/claude-opus-5-6";
         modeId = "write";
         thinkingOptionId = "high";
         notes = "Reviews a branch or pull request against the repository's AGENTS.md and runs its checks; file writes ask first. Reports findings, never pushes or merges.";
@@ -90,7 +90,7 @@ let
         id = "quick";
         name = "Quick";
         provider = "omp";
-        model = "anthropic/claude-sonnet-5-5";
+        model = "anthropic/claude-sonnet-5-6";
         modeId = "full";
         thinkingOptionId = "low";
         notes = "Small, obvious changes: a typo, a one-line fix, a version bump.";

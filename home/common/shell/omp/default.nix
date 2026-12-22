@@ -27,21 +27,17 @@ let
     };
     # Pinned by nixpkgs: an update notice can't be acted on, and the check costs a request per start.
     startup.checkUpdate = false;
-    # Local voice loop: hold Space to dictate (sent on release), final replies read aloud. Models
-    # (fluid-speech-pro, phonon-31m) download into ~/.omp/agent on first use or `omp setup speech`.
+    # Hold Space to dictate (sent on release). The model (fluid-speech-pro) downloads into
+    # ~/.omp/agent on first use or `omp setup speech`.
     stt = {
       enabled = true;
       submitTrigger = "release";
     };
-    speech = {
-      enabled = true;
-      mode = "yield";
-    };
     modelRoles = {
-      default = "anthropic/claude-opus-5-5";
-      plan = "anthropic/claude-opus-5-5:high";
-      slow = "anthropic/claude-opus-5-5:max";
-      task = "anthropic/claude-sonnet-5-5";
+      default = "anthropic/claude-opus-5-6";
+      plan = "anthropic/claude-opus-5-6:high";
+      slow = "anthropic/claude-opus-5-6:max";
+      task = "anthropic/claude-sonnet-5-6";
       smol = "anthropic/claude-haiku-5-5";
       commit = "anthropic/claude-haiku-5-5";
     };
@@ -50,9 +46,9 @@ let
       agentModelOverrides = {
         task = "@task";
         sonic = "@smol";
-        scout = "anthropic/claude-sonnet-5-5";
+        scout = "anthropic/claude-sonnet-5-6";
         reviewer = "@slow";
-        security-reviewer = "anthropic/claude-opus-5-5:high";
+        security-reviewer = "anthropic/claude-opus-5-6:high";
       };
     };
     # Read from the store.
