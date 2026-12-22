@@ -13,8 +13,6 @@ let
     "la"
     "tree"
     "cat"
-    "gac"
-    "gst"
     "ll"
     "lt"
   ] programs.zsh.shellAliases;

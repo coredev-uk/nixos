@@ -193,15 +193,15 @@ Check those on athena. Screenshots can contain protected video: don't keep or sh
 <details>
 <summary>Setting up athena (Windows and NixOS-WSL)</summary>
 
-athena is atlas's Windows install on the other drive: gaming first, plus Sona's Windows build
-tools. Linux is `nixosConfigurations.athena` and `paul@athena` (NixOS-WSL). Windows config is in
+athena is atlas's Windows install on the other drive, for gaming; Windows development is
+`windows-dev` on atlas (above). Linux is `nixosConfigurations.athena` and `paul@athena` (NixOS-WSL). Windows config is in
 `hosts/athena/windows`:
 
 | File                          | What it describes                                                                                                                                           |
 | :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gaming.winget`, `dev.winget` | Apps, registry settings and Sona's build tools (WinGet configurations)                                                                                      |
+| `gaming.winget` | Apps and registry settings (a WinGet configuration)                                                                                      |
 | `winutil.json`                | The WinUtil debloat, run once with `-Debloat`                                                                                                               |
-| `default.nix`                 | The home files, rendered from the Linux modules (git, ssh and the shell from `paul@athena`; Wintty, Vicinae, VS Code, fonts) and laid out by Windows folder |
+| `default.nix`                 | The home files, rendered from the Linux modules (ssh and the shell from `paul@athena`; Wintty, Vicinae, fonts) and laid out by Windows folder |
 | `shell.nix`, `zen.nix`        | PowerShell's profile from zsh's settings; atlas's Zen for Windows                                                                                           |
 | `apply.ps1`                   | Builds the above in WSL and puts it all in place                                                                                                            |
 
@@ -220,8 +220,8 @@ wsl --set-default NixOS
 ```
 
 In NixOS, clone this repository to `~/.dotfiles` and run `nh home switch`. Then apply Windows'
-half, elevated, the first time with `-Debloat` (WinUtil's tweaks and app removals). `-GamingOnly`
-leaves the development tools out; `-Test` shows what has drifted:
+half, elevated, the first time with `-Debloat` (WinUtil's tweaks and app removals). `-Test`
+shows what has drifted:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File \\wsl.localhost\NixOS\home\paul\.dotfiles\hosts\athena\windows\apply.ps1 -Debloat

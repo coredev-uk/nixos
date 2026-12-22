@@ -1,10 +1,9 @@
 # Windows half of `nixos-rebuild switch`: copies the flake's rendered home files (./default.nix)
 # and theme fonts into place, optionally debloats (-Debloat, once, fresh install), then runs
-# gaming.winget and dev.winget (-GamingOnly skips dev). -Test only reports drift.
+# gaming.winget. -Test only reports drift.
 # Run from an elevated PowerShell, from the flake's checkout in NixOS-WSL (it builds there):
 #   powershell -ExecutionPolicy Bypass -File \\wsl.localhost\NixOS\home\paul\.dotfiles\hosts\athena\windows\apply.ps1
 param(
-  [switch]$GamingOnly,
   [switch]$Debloat,
   [switch]$Test
 )
@@ -145,14 +144,11 @@ if ($Debloat -and -not $Test) {
 # winget configure files need the extended features (DSC), off by default.
 winget configure --enable | Out-Null
 
-$configs = @('gaming.winget') + $(if ($GamingOnly) { @() } else { @('dev.winget') })
-foreach ($c in $configs) {
-  $path = Join-Path $PSScriptRoot $c
-  if ($Test) {
-    # Non-zero on drift: reported, not an error.
-    winget configure test -f $path --accept-configuration-agreements --disable-interactivity
-    continue
-  }
-  winget configure -f $path --accept-configuration-agreements --disable-interactivity
-  if ($LASTEXITCODE) { throw "winget configure $c failed ($LASTEXITCODE)" }
+$gaming = Join-Path $PSScriptRoot gaming.winget
+if ($Test) {
+  # Non-zero on drift: reported, not an error.
+  winget configure test -f $gaming --accept-configuration-agreements --disable-interactivity
+} else {
+  winget configure -f $gaming --accept-configuration-agreements --disable-interactivity
+  if ($LASTEXITCODE) { throw "winget configure gaming.winget failed ($LASTEXITCODE)" }
 }
