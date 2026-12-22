@@ -21,3 +21,7 @@ $principal = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\dev" -LogonTy
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances Parallel -ExecutionTimeLimit 0
 Register-ScheduledTask -TaskName windows-dev-launch -Action $action -Principal $principal -Settings $settings -Force | Out-Null
 Start-ScheduledTask windows-dev-launch
+
+# Starting a task reports success even when nobody is signed in to run it.
+for ($i = 0; $i -lt 50 -and -not (Test-Path C:\work\run\stdout.txt); $i++) { Start-Sleep -Milliseconds 200 }
+if (-not (Test-Path C:\work\run\stdout.txt)) { throw 'Nothing started: is the desktop signed in?' }

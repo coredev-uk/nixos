@@ -52,9 +52,16 @@ Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\BitLocker' PreventDeviceEncrypti
 
 Start-Process msiexec -Wait -ArgumentList '/i', "`"$PSScriptRoot\qemu-ga-x86_64.msi`"", '/qn', '/norestart'
 
+# `build` connects the network when the agent above answers.
+while (-not (Get-NetConnectionProfile -ErrorAction SilentlyContinue | Where-Object IPv4Connectivity -eq Internet)) {
+  Start-Sleep 2
+}
+
 # ssh by key only. Windows' own server: the stand-alone releases have open bugs. cmd.exe stays its
-# shell, as PowerShell there breaks scp.
-Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+# shell, as PowerShell there breaks scp. It comes from Windows Update, which can fail once.
+for ($try = 0; $try -lt 5 -and -not (Get-Service sshd -ErrorAction SilentlyContinue); $try++) {
+  Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+}
 Set-Service sshd -StartupType Automatic
 Start-Service sshd
 $keys = 'C:\ProgramData\ssh\administrators_authorized_keys'

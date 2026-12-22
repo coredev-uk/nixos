@@ -67,10 +67,12 @@ powershell() {
 running() { [ "$(virsh domstate "$name" 2>/dev/null)" = running ]; }
 has_volume() { virsh vol-info "$1" --pool default >/dev/null 2>&1; }
 
-# Waits up to $1 seconds for the VM to have the file setup leaves when it is done.
+# Waits up to $1 seconds until setup is done and the user is signed in: ssh answers before there
+# is a desktop, and Windows drops a program launched then without a word.
 wait_ready() {
 	local deadline=$((SECONDS + $1))
-	until remote 'type C:\work\setup.done' 2>/dev/null | grep -q "done"; do
+	until remote 'type C:\work\setup.done && tasklist /nh /fi "imagename eq explorer.exe"' 2>/dev/null |
+		grep -q "explorer.exe"; do
 		running || die "the VM stopped"
 		((SECONDS < deadline)) || die "no answer over ssh; see its screen with: windows-dev view"
 		sleep 3
@@ -147,7 +149,15 @@ build() {
 		sleep 1
 	done
 	say "installing Windows; no need to touch it"
-	wait_ready 3600
+	# The network cable goes in at the desktop, once setup.ps1 has the guest agent running: online,
+	# Windows looks for updates before the first sign-in, and when that fails it stops and asks.
+	local deadline=$((SECONDS + 3600))
+	until virsh qemu-agent-command "$name" '{"execute":"guest-ping"}' >/dev/null 2>&1; do
+		((SECONDS < deadline)) || die "setup doesn't get to the desktop; see its screen with: windows-dev view"
+		sleep 3
+	done
+	virsh domif-setlink "$name" "$mac" up >/dev/null
+	wait_ready 1800
 
 	say "sealing the clean disk"
 	remote 'shutdown /s /t 0' || true

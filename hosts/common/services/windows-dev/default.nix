@@ -111,6 +111,7 @@ let
             <mac address='${mac}'/>
             <source network='default'/>
             <model type='virtio'/>
+            ${lib.optionalString install "<link state='down'/>"}
           </interface>
           <video><model type='virtio' heads='1' primary='yes'><resolution x='1920' y='1080'/></model></video>
           <graphics type='vnc' port='-1' autoport='yes' listen='127.0.0.1'/>
@@ -141,6 +142,7 @@ let
     ];
     text = ''
       name=${name}
+      mac=${mac}
       ip=${ip}
       reservation="<host mac='${mac}' name='${name}' ip='${ip}'/>"
       iso_url=${lib.escapeShellArg cfg.iso.url}
