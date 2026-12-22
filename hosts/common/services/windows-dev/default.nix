@@ -1,14 +1,15 @@
 # windows-dev: a disposable Windows 11 VM for developing and testing Windows programs from Linux,
 # mostly by coding agents. Runs beside the desktop on a virtual display; needs no GPU.
 #
-#   windows-dev build    install Windows unattended (about 20 minutes) and seal the clean disk
+#   windows-dev build    install Windows 11 Pro unattended (about 20 minutes) and seal the clean disk
 #   windows-dev up       start it and wait for ssh
 #   windows-dev reset    back to the clean disk, in seconds
 #   windows-dev          the other commands
 #
-# The Windows image (7 GB) is downloaded by `build`, not by Nix: as a store path it would be
-# pushed to the binary cache with atlas. The account's password and ssh key are made by the first
-# `build`, in ~/.local/share/windows-dev, and never enter the store.
+# `build` needs two things by hand, once: the image, which Microsoft's page only gives a browser,
+# and a product key of the VM's own. Neither is in the store: the image would be pushed to the
+# binary cache with atlas, and the store is readable by everyone. They live with the account's
+# password and ssh key, which the first `build` makes, in ~/.local/share/windows-dev.
 {
   config,
   lib,
@@ -130,7 +131,6 @@ let
     excludeShellChecks = [ "SC2016" ];
     runtimeInputs = with pkgs; [
       coreutils
-      curl
       gnugrep
       gnused
       iconv
@@ -143,7 +143,7 @@ let
       name=${name}
       ip=${ip}
       reservation="<host mac='${mac}' name='${name}' ip='${ip}'/>"
-      iso_url=${lib.escapeShellArg cfg.iso.url}
+      iso_name=${lib.escapeShellArg cfg.iso.name}
       iso_sha256=${cfg.iso.sha256}
       disk_size=${toString cfg.diskGiB}G
       seed=${seed}
@@ -186,25 +186,21 @@ in
     };
 
     iso = {
-      url = lib.mkOption {
+      name = lib.mkOption {
         type = lib.types.str;
-        description = "The Windows installation image.";
+        default = "Windows 11 26H2, multi-edition, English International, 64-bit";
+        description = "What to choose on Microsoft's download page.";
       };
       sha256 = lib.mkOption {
         type = lib.types.str;
+        # Listed on that page. A new image gets a new hash.
+        default = "7e3f373bd3c2321b5d5125dfcf718dfbf1a0abc50a267118669951890df98a5d";
         description = "The image's SHA-256, in hex.";
       };
     };
   };
 
   config = lib.mkIf cfg.enable {
-    # Windows 11 Enterprise Evaluation 25H2 (26200.6584): free, for testing, 90 days from each
-    # `build`. Its terms don't cover using it as an everyday Windows.
-    services.windowsDev.iso = {
-      url = lib.mkDefault "https://software-static.download.prss.microsoft.com/dbazure/888969d5-f34g-4e03-ac9d-1f9786c66749/26200.6584.250915-1905.25h2_ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso";
-      sha256 = lib.mkDefault "a61adeab895ef5a4db436e0a7011c92a2ff17bb0357f58b13bbc4062e535e7b9";
-    };
-
     virtualisation.libvirtd = {
       enable = true;
       qemu.swtpm.enable = true;

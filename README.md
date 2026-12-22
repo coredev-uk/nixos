@@ -173,7 +173,7 @@ programs from Linux, mostly by coding agents. It uses no GPU, so atlas's stays w
 `hosts/common/services/windows-dev` describes all of it; `windows-dev` alone lists its commands.
 
 ```sh
-windows-dev build                                 # once, about 20 minutes, unattended
+windows-dev build ~/Downloads/Win11.iso           # once, about 20 minutes, unattended
 windows-dev copy app.exe windows-dev:C:/work/
 windows-dev launch 'app.exe --flag'               # on the desktop, as an ordinary user
 windows-dev shot screen.png
@@ -181,8 +181,9 @@ windows-dev ssh 'type C:\work\run\stderr.txt'
 windows-dev reset                                 # back to the clean disk, in seconds
 ```
 
-The Windows it installs is Microsoft's evaluation: free, for testing, 90 days from each `build`.
-Build again when it ends, and for Windows' updates.
+It installs Windows 11 Pro. The first `build` asks for Microsoft's image, which only a browser can
+download, and for a product key of the VM's own, and says where each goes. `reset` keeps Windows
+activated. For Windows' updates, build again from a newer image (`services.windowsDev.iso`).
 
 What it can't show: hardware video decoding (4K plays as a slideshow), HDCP, and anything that
 depends on a real graphics driver. Protected video starts about 10 seconds late, then runs smoothly.

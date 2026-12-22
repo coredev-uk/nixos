@@ -15,7 +15,8 @@ usage() {
 	cat <<-EOF
 		windows-dev: a disposable Windows 11 VM.
 
-		  build              install Windows from scratch and seal the clean disk
+		  build [image]      install Windows from scratch and seal the clean disk; [image] is
+		                     Microsoft's download, needed the first time
 		  up                 start it and wait for ssh
 		  down               shut it down
 		  reset              throw away every change since \`build\`, and start it
@@ -109,16 +110,19 @@ start() {
 	virsh start "$name" "$@" >/dev/null
 }
 
+is_iso() { echo "$iso_sha256  $1" | sha256sum --check --status 2>/dev/null; }
+
 build() {
 	mkdir -p "$state"
 	chmod 700 "$state"
-	if ! echo "$iso_sha256  $state/windows.iso" | sha256sum --check --status 2>/dev/null; then
-		say "downloading Windows (7 GB)"
-		curl --progress-bar --fail --location --continue-at - --output "$state/windows.iso.part" "$iso_url"
-		echo "$iso_sha256  $state/windows.iso.part" | sha256sum --check --status ||
-			die "the image doesn't match its hash; delete $state/windows.iso.part to start over"
-		mv "$state/windows.iso.part" "$state/windows.iso"
+	if [ $# -gt 0 ]; then
+		is_iso "$1" || die "$1 isn't $iso_name"
+		install -m644 "$1" "$state/windows.iso"
+	elif ! is_iso "$state/windows.iso"; then
+		die "download $iso_name from https://www.microsoft.com/software-download/windows11, then: windows-dev build <the file>"
 	fi
+	grep -qxE '([A-Z0-9]{5}-){4}[A-Z0-9]{5}' "$state/product-key" 2>/dev/null ||
+		die "write this VM's own Windows 11 Pro product key to $state/product-key"
 	[ -f "$state/key" ] || ssh-keygen -q -t ed25519 -N "" -C "$name" -f "$state/key"
 	[ -f "$state/password" ] || (umask 077 && head -c 15 /dev/urandom | base64 | tr '+/' 'xy' >"$state/password")
 
@@ -126,7 +130,8 @@ build() {
 	disc="$(mktemp -d)"
 	cp -r "$seed/." "$disc"
 	chmod -R u+w "$disc"
-	sed -i "s|@PASSWORD@|$(cat "$state/password")|g" "$disc/autounattend.xml"
+	sed -i "s|@PASSWORD@|$(cat "$state/password")|g; s|@PRODUCT_KEY@|$(cat "$state/product-key")|" \
+		"$disc/autounattend.xml"
 	cp "$state/key.pub" "$disc/"
 	rm -f "$state/seed.iso"
 	(umask 077 && xorriso -as mkisofs -quiet -V WINDOWSDEV -J -r -o "$state/seed.iso" "$disc" 2>/dev/null)
@@ -148,6 +153,12 @@ build() {
 	done
 	say "installing Windows; no need to touch it"
 	wait_ready 3600
+
+	# Sealed in, so a reset stays activated.
+	say "activating"
+	remote 'cscript //nologo C:\Windows\System32\slmgr.vbs /ato' >/dev/null || true
+	remote 'cscript //nologo C:\Windows\System32\slmgr.vbs /dli' | grep -q 'License Status: Licensed' ||
+		say "NOT ACTIVATED; see: windows-dev ssh 'cscript C:\\Windows\\System32\\slmgr.vbs /dlv'"
 
 	say "sealing the clean disk"
 	remote 'shutdown /s /t 0' || true
@@ -200,7 +211,7 @@ command="${1:-}"
 [ $# -eq 0 ] || shift
 ssh_config
 case "$command" in
-build) build ;;
+build) build "$@" ;;
 up)
 	has_volume "$name.qcow2" || die "not installed: run windows-dev build"
 	start

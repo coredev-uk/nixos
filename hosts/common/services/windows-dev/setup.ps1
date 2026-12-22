@@ -34,6 +34,12 @@ Set-Reg "$policy\Windows\WindowsAI" AllowRecallEnablement 0
 Set-Reg "$user\UserProfileEngagement" ScoobeSystemSettingEnabled 0
 Set-Reg "$user\PushNotifications" ToastEnabled 0
 
+# None of the promoted apps Windows installs by itself.
+foreach ($name in 'SilentInstalledAppsEnabled', 'PreInstalledAppsEnabled', 'OemPreInstalledAppsEnabled', 'ContentDeliveryAllowed', 'SystemPaneSuggestionsEnabled') {
+  Set-Reg "$user\ContentDeliveryManager" $name 0
+}
+Set-Reg "$policy\Windows\CloudContent" DisableWindowsConsumerFeatures 1
+
 # Fresh, unsigned builds start. UAC and Defender stay as on anyone's PC: programs are tested
 # against those.
 Set-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' VerifiedAndReputablePolicyState 0
