@@ -105,7 +105,7 @@ commits=()
 		echo "Commits: ${commits[*]}"
 		echo
 	fi
-	echo "Every input with a newer commit moves in this one pull request, so the hosts build once. Clarence merges it once its checks pass and every locked commit has aged (policy-nixos.json); the Hosts workflow comments with what changes in each host's closure. To hold back an input that breaks the build, add it to the repository variable \`FLAKE_UPDATE_SKIP\` and run the workflow again."
+	echo "Every input with a newer commit moves in this one pull request, so the hosts build once. Clarence merges it once its checks pass (policy-nixos.json); the Hosts workflow comments with what changes in each host's closure. To hold back an input that breaks the build, add it to the repository variable \`FLAKE_UPDATE_SKIP\` and run the workflow again."
 	if [ "${#failed[@]}" -gt 0 ]; then
 		echo
 		echo "Could not be updated this run: \`${failed[*]}\`."

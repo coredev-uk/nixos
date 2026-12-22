@@ -5,7 +5,7 @@ name: "Update flake inputs"
 # single nixos lane, and eight of them held main's own build for hours (2026-12-11). The pull
 # request is written the way Renovate writes a grouped one (an update table with a row per input,
 # the rebase box, the stop-updating label) because Clarence (home-ops policy-nixos.json) rules on
-# it as it does on Renovate's: it holds it until every locked commit has aged, merges it once
+# it as it does on Renovate's: it merges it once
 # Flake Checks and the atlas, iris, poseidon and hermes builds pass (they also fill the cache), and
 # checks main builds after. Nothing here merges.
 #

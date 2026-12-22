@@ -76,8 +76,8 @@ grouped one (an update table with a row per input, a rebase box, the `stop-updat
 because [Clarence](https://github.com/coredev-uk/clarence) rules on it as on Renovate's, and
 nothing else merges it:
 
-- Clarence holds the update until every locked commit has aged (48 h for `nixpkgs` and
-  `unstable`, none for my own repositories, 72 h for the rest), merges it, and waits for
+- Clarence merges the update once its checks pass, with no minimum age for the locked commits
+  (between 08:00 and 22:00 London time), and waits for
   `evaluate`, `atlas`, `poseidon`, `hermes` and `iris` to pass on `main`. A merge that breaks
   `main` is reverted. The policy is `policy-nixos.json` in
   [home-ops](https://github.com/coredev-uk/home-ops/blob/main/docs/renovate-and-clarence.md).
