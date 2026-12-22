@@ -166,6 +166,31 @@ nix-homebrew the casks and App Store apps (`hosts/poseidon/extra.nix`).
 </details>
 
 <details>
+<summary>Developing for Windows on atlas (windows-dev)</summary>
+
+`windows-dev` is a disposable Windows 11 VM beside the desktop, for building and testing Windows
+programs from Linux, mostly by coding agents. It uses no GPU, so atlas's stays with the desktop.
+`hosts/common/services/windows-dev` describes all of it; `windows-dev` alone lists its commands.
+
+```sh
+windows-dev build                                 # once, about 20 minutes, unattended
+windows-dev copy app.exe windows-dev:C:/work/
+windows-dev launch 'app.exe --flag'               # on the desktop, as an ordinary user
+windows-dev shot screen.png
+windows-dev ssh 'type C:\work\run\stderr.txt'
+windows-dev reset                                 # back to the clean disk, in seconds
+```
+
+The Windows it installs is Microsoft's evaluation: free, for testing, 90 days from each `build`.
+Build again when it ends, and for Windows' updates.
+
+What it can't show: hardware video decoding (4K plays as a slideshow), HDCP, and anything that
+depends on a real graphics driver. Protected video starts about 10 seconds late, then runs smoothly.
+Check those on athena. Screenshots can contain protected video: don't keep or share those.
+
+</details>
+
+<details>
 <summary>Setting up athena (Windows and NixOS-WSL)</summary>
 
 athena is atlas's Windows install on the other drive: gaming first, plus Sona's Windows build

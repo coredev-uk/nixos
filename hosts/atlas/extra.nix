@@ -5,6 +5,7 @@
     ../common/services/networkmanager.nix
     ../common/services/printing.nix
     ../common/services/vfio.nix
+    ../common/services/windows-dev
     ../common/desktop/gaming.nix
     ../common/desktop/rgb.nix
     ../common/desktop/qmk.nix
@@ -27,6 +28,8 @@
   # Headset battery for the quickshell panel; udev rules give the user hidraw access.
   environment.systemPackages = [ pkgs.headsetcontrol ];
   services = {
+    windowsDev.enable = true;
+
     udev.packages = [ pkgs.headsetcontrol ];
 
     vfioSingleGpu = {
