@@ -166,6 +166,31 @@ nix-homebrew the casks and App Store apps (`hosts/poseidon/extra.nix`).
 </details>
 
 <details>
+<summary>Agents on atlas (Paseo)</summary>
+
+Paseo's daemon runs on atlas from boot (`home/common/programs/paseo.nix`). From another machine, add
+it in the app: Settings → Add host → Remote SSH, `ssh://atlas`. Before leaving atlas for a while,
+run `headless` on a text console (`hosts/common/desktop/headless.nix`).
+
+In sona-rs its agents commit, push and open pull requests as `bot-cliffe`, without a YubiKey. Give
+them its token once, and again when it changes:
+
+```sh
+umask 077; mkdir -p ~/.local/state/paseo/tea
+cat >~/.local/state/paseo/tea/config.yml <<EOF
+logins:
+  - name: git.coredev.uk
+    url: https://git.coredev.uk
+    token: "$(pass-cli item view pass://Kubernetes/forgejo/BOT_CLIFFE_TOKEN)"
+    user: bot-cliffe
+    default: true
+    version_check: false
+EOF
+```
+
+</details>
+
+<details>
 <summary>Developing for Windows on atlas (windows-dev)</summary>
 
 `windows-dev` is a disposable Windows 11 VM beside the desktop, for building and testing Windows

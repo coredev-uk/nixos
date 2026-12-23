@@ -112,6 +112,35 @@ let
       run install -m 600 "$tmp" "$file"
       rm -f "$tmp"
     '';
+
+  # What agents under atlas's daemon use for sona-rs in place of the user's identity and YubiKey:
+  # bot-cliffe, as in the cluster. Its access token is in tea's config below, written once by hand
+  # (README.md, "Agents on atlas"). Other repositories stay the user's: `nixos` takes pushes to
+  # main, which every host installs overnight.
+  botTea = pkgs.writeShellScriptBin "tea" ''
+    XDG_CONFIG_HOME=${lib.escapeShellArg "${config.xdg.stateHome}/paseo"} exec ${lib.getExe pkgs.tea} "$@"
+  '';
+  botRepository = "ssh://git@git.coredev.uk/coredev/sona-rs.git";
+  botGitConfig = pkgs.writeText "paseo-gitconfig" ''
+    [include]
+      path = ~/.config/git/config
+      path = ~/.gitconfig
+    [url "https://git.coredev.uk/coredev/sona-rs.git"]
+      insteadOf = ${botRepository}
+    [credential "https://git.coredev.uk"]
+      helper =
+      helper = !${lib.getExe botTea} login helper
+    [includeIf "hasconfig:remote.*.url:${botRepository}"]
+      path = ${pkgs.writeText "paseo-gitconfig-bot" ''
+        [user]
+          name = bot-cliffe
+          email = bot-cliffe@noreply.git.coredev.uk
+        [commit]
+          gpgSign = false
+        [tag]
+          gpgSign = false
+      ''}
+  '';
 in
 {
   # Paseo's desktop app and `paseo` CLI, for the cluster's Paseo environments
@@ -139,7 +168,8 @@ in
     Install.WantedBy = [ "default.target" ];
     Service = {
       # A login shell: agents need the PATH and variables a terminal has.
-      ExecStart = "${lib.getExe pkgs.zsh} -lc 'exec ${lib.getExe' pkgs.paseo "paseo"} daemon run'";
+      Environment = [ "GIT_CONFIG_GLOBAL=${botGitConfig}" ];
+      ExecStart = "${lib.getExe pkgs.zsh} -lc 'PATH=${botTea}/bin:$$PATH exec ${lib.getExe' pkgs.paseo "paseo"} daemon run'";
       Restart = "on-failure";
       RestartSec = 3;
       # Out of memory, an agent's build is killed alone, not every agent with it.
