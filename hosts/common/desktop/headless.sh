@@ -80,10 +80,15 @@ if [ "$keys" = NONE ]; then
 	echo "otherwise see: journalctl --user -u $agent" >&2
 fi
 
-# The console stays lit otherwise.
-if [[ $terminal == /dev/tty[0-9]* ]]; then setterm --term linux --blank 1; fi
+# The console the screens now show stays lit otherwise. Written to the one in front, which over ssh
+# isn't this terminal: off after a minute, and again a minute after a key or a kernel message.
+setterm --term linux --blank 1 | sudo tee /dev/tty0 >/dev/null
+# The lights, after the keyring: the desk strip's token is in it. Then the cooler's screen, which
+# only root reaches without a session at the machine.
+systemctl --user start quickshell-rgb-off || true
+sudo "$(command -v liquidctl)" --match kraken set lcd screen brightness 0 || true
 
-echo "The desktop is closed."
+echo "The desktop is closed, the lights are off. The screens turn off in a minute."
 echo "Paseo: $(systemctl --user is-active paseo || true)   signing keys: $keys   ssh: $(systemctl is-active sshd || true)"
 free -h | sed -n 1,2p
 echo "Now log out: exit"

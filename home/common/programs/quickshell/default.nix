@@ -82,6 +82,22 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
+  # Keeps the lights off while there is no desktop; `headless` starts it. Running, not once: a
+  # keyboard goes back to its own lighting when the engine lets go of it. The desktop's engine stops it.
+  systemd.user.services.quickshell-rgb-off = {
+    Unit = {
+      Description = "Lights off (Quickshell's lighting engine)";
+      Conflicts = [ "quickshell-rgb.service" ];
+      Before = [ "quickshell-rgb.service" ];
+    };
+    Service = {
+      ExecStart = "${lib.getExe scripts.rgb} serve off";
+      Restart = "always";
+      RestartSec = 5;
+      Nice = 5;
+    };
+  };
+
   # Config is a store symlink and fonts load at startup: restart on change.
   systemd.user.services.quickshell.Unit.X-Restart-Triggers = [
     "${./config}"

@@ -20,6 +20,8 @@ FONT_DIR = os.environ["KRAKEN_LCD_FONTS"]
 UPDATE = 2
 REFRESH = 30
 SIZE = 640
+# Percent. Set, not kept: `headless` leaves the panel at 0.
+BRIGHTNESS = 80
 
 GROUND = (21, 25, 32)
 RULE = (54, 61, 73)
@@ -169,8 +171,6 @@ def drain(device):
 def start_streaming(device):
     """CAM's handshake."""
     drain(device)
-    info = command(device, [0x30, 0x01])
-    brightness = info[0x18] if info else 80
     for data in ([0x10, 0x02], [0x70, 0x02, 0x01, 0xB8, 0x0B], [0x74, 0x01],
                  [0x36, 0x04], [0x30, 0x01], [0x36, 0x03],
                  [0x30, 0x02, 0x00, 0x00, 0x00, 0x00, 0x1E],
@@ -178,7 +178,7 @@ def start_streaming(device):
         command(device, data)
     for bucket in range(16):
         command(device, [0x32, 0x02, bucket])
-    command(device, [0x30, 0x02, 0x01, brightness, 0x00, 0x00, 0x00, 0x1E])
+    command(device, [0x30, 0x02, 0x01, BRIGHTNESS, 0x00, 0x00, 0x00, 0x1E])
     drain(device)
 
 

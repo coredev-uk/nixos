@@ -12,6 +12,7 @@
       runtimeInputs = [
         config.programs.uwsm.package
         pkgs.coreutils
+        pkgs.liquidctl
         pkgs.gnused
         pkgs.openssh
         pkgs.procps

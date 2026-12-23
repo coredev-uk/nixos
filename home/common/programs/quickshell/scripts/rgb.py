@@ -6,6 +6,8 @@
 #   quickshell-rgb set LOOK     a look below, or color:RRGGBB
 #   quickshell-rgb strip CHOICE the desk strip: follow, on, off, scene NAME
 #   quickshell-rgb serve        the engine (quickshell-rgb.service)
+#   quickshell-rgb serve off    the same, everything dark whatever was chosen
+#                               (quickshell-rgb-off.service)
 #
 # Only Direct mode reaches atlas's hardware: the Aura and NZXT Hue 2
 # controllers ignore the server's built-in modes and the RAM goes dark in one.
@@ -236,9 +238,15 @@ def resolve(look_id):
     return None
 
 
+# `serve off`: the choice on disk stays, for the desktop's engine to return to.
+dark = False
+
+
 def read_choice():
     """(look, strip): the case's look, and the strip's own choice ("" to
     follow the look, "on", "off" or "scene:NAME")."""
+    if dark:
+        return "off", ""
     try:
         data = json.loads(LOOK_FILE.read_text())
         return data.get("look", ""), data.get("strip", "")
@@ -699,6 +707,7 @@ def status(error=""):
 
 
 def main(argv):
+    global dark
     match argv[1:]:
         case [] | ["status"]:
             status()
@@ -720,9 +729,13 @@ def main(argv):
             status()
         case ["serve"]:
             serve()
+        case ["serve", "off"]:
+            dark = True
+            serve()
         case _:
             print("usage: quickshell-rgb status|set LOOK|"
-                  "strip follow|on|off|scene NAME|serve", file=sys.stderr)
+                  "strip follow|on|off|scene NAME|serve [off]",
+                  file=sys.stderr)
             return 2
     return 0
 
