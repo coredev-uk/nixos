@@ -232,9 +232,10 @@ in
 
   # Start zellij in every interactive terminal shell and exit with it. Inlined: HM's integration
   # runs `zellij setup --generate-auto-start` per shell (~35ms). Skipped for `-c` commands: GUI
-  # apps probe `$SHELL -l -i -c printenv`, and zellij there opens its own window.
+  # apps probe `$SHELL -l -i -c printenv`, and zellij there opens its own window. Skipped on a Linux
+  # text console (TERM=linux): `headless` runs there and must see the console, not zellij's terminal.
   programs.zsh.initContent = lib.mkOrder 200 ''
-    if [[ "$TERM" != "dumb" && -z "$ZELLIJ" && -z "$ZSH_EXECUTION_STRING" && -t 0 && -t 1 ]]; then
+    if [[ "$TERM" != (dumb|linux) && -z "$ZELLIJ" && -z "$ZSH_EXECUTION_STRING" && -t 0 && -t 1 ]]; then
       ${lib.getExe config.programs.zellij.package}
       exit
     fi
