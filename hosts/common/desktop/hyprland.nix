@@ -3,6 +3,7 @@
   imports = [
     ./tiling-common.nix
     ./greeter.nix
+    ./headless.nix
     ./sudo-polkit.nix
   ];
 

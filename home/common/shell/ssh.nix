@@ -89,7 +89,10 @@ in
       }
       // identity "aur";
 
+      # At its UniFi address: only the home network's DNS knows the name. Host key checked under it.
       "atlas" = {
+        HostName = "192.168.100.125";
+        HostKeyAlias = "atlas";
         User = meta.username;
       }
       // identity "atlas";

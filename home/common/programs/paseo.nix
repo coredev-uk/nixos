@@ -126,6 +126,27 @@ in
     pkgs.paseo
   ];
 
+  # atlas's daemon runs without the app, from boot (the user lingers), so agents carry on while
+  # nobody is signed in; the app uses it and leaves it running. It listens on loopback only: from
+  # another machine, add atlas in the app as Remote SSH, `ssh://atlas`.
+  systemd.user.services.paseo = lib.mkIf localDaemon {
+    Unit = {
+      Description = "Paseo daemon";
+      # A restart ends every running agent: a new version waits for a reboot, or for
+      # `systemctl --user restart paseo`.
+      X-SwitchMethod = "keep-old";
+    };
+    Install.WantedBy = [ "default.target" ];
+    Service = {
+      # A login shell: agents need the PATH and variables a terminal has.
+      ExecStart = "${lib.getExe pkgs.zsh} -lc 'exec ${lib.getExe' pkgs.paseo "paseo"} daemon run'";
+      Restart = "on-failure";
+      RestartSec = 3;
+      # Out of memory, an agent's build is killed alone, not every agent with it.
+      OOMPolicy = "continue";
+    };
+  };
+
   home.activation.paseo = lib.hm.dag.entryAfter [ "writeBoundary" ] (
     merge "${appDir}/desktop-settings.json" desktopSettings
     + lib.optionalString localDaemon (
