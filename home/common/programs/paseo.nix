@@ -115,8 +115,8 @@ let
 
   # What agents under atlas's daemon use for sona-rs in place of the user's identity and YubiKey:
   # bot-cliffe, as in the cluster. Its access token is in tea's config below, written once by hand
-  # (README.md, "Agents on atlas"). Other repositories stay the user's: `nixos` takes pushes to
-  # main, which every host installs overnight.
+  # (README.md, "Agents on atlas"). Other repositories stay the user's: the token can write to them
+  # all, so each one the bot takes on is added here on purpose.
   botTea = pkgs.writeShellScriptBin "tea" ''
     XDG_CONFIG_HOME=${lib.escapeShellArg "${config.xdg.stateHome}/paseo"} exec ${lib.getExe pkgs.tea} "$@"
   '';
