@@ -190,8 +190,8 @@ rustPlatform.buildRustPackage {
     install -Dm644 resources/linux/net.nullsum.JelliumDesktop.svg \
       $out/share/icons/hicolor/scalable/apps/net.nullsum.JelliumDesktop.svg
 
-    # Drop the CEF runtime cef-dll-sys copies; the binary loads it from ${cef}.
-    rm -r $out/lib
+    # Drop the CEF runtime cef-dll-sys copies (not with every cargo); the binary loads it from ${cef}.
+    rm -rf $out/lib
   '';
 
   # --shrink-rpath would drop the dlopen()ed library dirs.

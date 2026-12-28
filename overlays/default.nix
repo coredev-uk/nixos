@@ -46,6 +46,34 @@ _: {
       else
         prev.vue-language-server;
 
+    # devenv 2.4.0 bundles a Nix 2.35 fork but packages it as nixpkgs' git Nix, now on libgit2 2,
+    # which 2.35 doesn't compile against. Package it as 2.35 (nixpkgs#607650). Drop once every
+    # nixpkgs has that fix.
+    devenv = prev.devenv.override {
+      nixVersions = final.nixVersions // {
+        nixComponents_git = final.nixVersions.nixComponents_2_35;
+      };
+    };
+
+    # zig 0.16 (devenv's libghostty-vt) doesn't compile on macOS with Clang 23, which made a
+    # pointer type warning an error. nixpkgs' own fix (df2d8721f434), only where it is missing.
+    # Drop once nixos-unstable has it.
+    zig_0_16 =
+      let
+        inherit (final) lib stdenv;
+        flag = lib.cmakeFeature "CMAKE_C_FLAGS" "-Wno-error=incompatible-pointer-types";
+      in
+      if
+        stdenv.hostPlatform.isDarwin
+        && lib.versionAtLeast stdenv.cc.version "23"
+        && !lib.elem flag prev.zig_0_16.cmakeFlags
+      then
+        prev.zig_0_16.overrideAttrs (old: {
+          cmakeFlags = old.cmakeFlags ++ [ flag ];
+        })
+      else
+        prev.zig_0_16;
+
     # Launcher spawns BeamNG natively and needs a full FHS lib set (steam-run's lacks CEF deps).
     # Runs from its own XDG_DATA_HOME dir (writes cfg/logs/mods to cwd), under GameMode + MangoHud
     # (neither automatic); the game inherits their LD_PRELOAD/MANGOHUD. Drop when nixpkgs' launcher
