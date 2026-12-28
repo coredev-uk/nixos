@@ -20,6 +20,8 @@ let
   conditions = {
     plezy = manual "Plezy describes its fp16 video surface to Wayland (linux/runner/mpv/wayland_video_surface.cc)";
 
+    vue-language-server = nixpkgsAbove "vue-language-server" "3.3.14";
+
     beammp-launcher = manual "nixpkgs' beammp-launcher runs on NixOS without steam-run, or the launcher stops needing the CEF libs";
 
     gnome-network-displays = manual "gnome-network-displays' Zero Latency x264 preset has a short keyframe interval, or Chromecast lag is gone";

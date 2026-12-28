@@ -15,6 +15,37 @@ _: {
       '';
     });
 
+    # nixpkgs pins 3.3.14 to pnpm 11.27.0, which it refuses to evaluate as insecure
+    # (CVE-2026-151531), and 3.3.14 doesn't run when built with the fixed pnpm. Build nixpkgs
+    # master's 3.4.4 (nixpkgs#607459) wherever the pin is still there. Drop once every nixpkgs has it.
+    vue-language-server =
+      if final.lib.functionArgs prev.vue-language-server.override ? pnpm_11_27_0 then
+        (prev.vue-language-server.override { pnpm_11_27_0 = final.pnpm_11; }).overrideAttrs (
+          finalAttrs: _: {
+            version = "3.4.4";
+            src = final.fetchFromGitHub {
+              owner = "vuejs";
+              repo = "language-tools";
+              rev = "v${finalAttrs.version}";
+              hash = "sha256-6B85Z10sqq7cdFg3WObweolqvWD9WRx9sI92tGXKJ/I=";
+            };
+            pnpmDeps = final.fetchPnpmDeps {
+              inherit (finalAttrs) pname src version;
+              pnpm = final.pnpm_11;
+              fetcherVersion = 4;
+              hash = "sha256-Yvgu0VuZLx5jgG6DgFwPMmki2MjlWHTS5I+XFkiceVM=";
+            };
+            preInstall = ''
+              CI=true pnpm prune --prod
+              find -type f \( -name "*.ts" ! -name "*.d.ts" -o -name "*.map" \) -exec rm -rf {} +
+              # https://github.com/pnpm/pnpm/issues/3645
+              find node_modules packages/language-server/node_modules -xtype l -delete
+            '';
+          }
+        )
+      else
+        prev.vue-language-server;
+
     # Launcher spawns BeamNG natively and needs a full FHS lib set (steam-run's lacks CEF deps).
     # Runs from its own XDG_DATA_HOME dir (writes cfg/logs/mods to cwd), under GameMode + MangoHud
     # (neither automatic); the game inherits their LD_PRELOAD/MANGOHUD. Drop when nixpkgs' launcher
