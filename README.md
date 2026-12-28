@@ -83,7 +83,8 @@ nothing else merges it:
   [home-ops](https://github.com/coredev-uk/home-ops/blob/main/docs/renovate-and-clarence.md).
 - `hosts.yml` builds each update (poseidon only when its system changes), pushes it to the binary
   cache, and comments how every host's closure changes: the packages that changed version and the
-  closure's size, against main's build.
+  closure's size, against main's build. `poseidon` also passes, unbuilt, when GitHub has no macOS
+  runner to give it (the run's `poseidon` job says so); the weekly run tries again.
 - The same pull request says which overlays the update lets go (above).
 
 A hand-made pull request (`nix flake update <input>` on a branch) gets Clarence's card but is never
