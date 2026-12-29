@@ -26,6 +26,8 @@ let
 
     zig_0_16 = manual "nixos-unstable's zig_0_16 has CMAKE_C_FLAGS -Wno-error=incompatible-pointer-types on Darwin (nixpkgs df2d8721f434)";
 
+    nh = manual "nh's rom crate ignores Determinate Nix's internal-json types 10113 and 10114 without a diagnostic (manic-systems/rom#127)";
+
     beammp-launcher = manual "nixpkgs' beammp-launcher runs on NixOS without steam-run, or the launcher stops needing the CEF libs";
 
     gnome-network-displays = manual "gnome-network-displays' Zero Latency x264 preset has a short keyframe interval, or Chromecast lag is gone";

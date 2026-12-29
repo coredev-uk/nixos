@@ -74,6 +74,22 @@ _: {
       else
         prev.zig_0_16;
 
+    # nh's build monitor (the vendored rom crate) reports Determinate Nix's own log record types,
+    # named activities (10113) and results (10114), as unsupported on every build. Skip those two
+    # quietly; other unknown types still report. Only macOS runs Determinate. Upstream declined it
+    # (manic-systems/rom#115, #127). Drop when rom ignores them itself.
+    nh =
+      if final.stdenv.hostPlatform.isDarwin then
+        prev.nh.overrideAttrs (old: {
+          postPatch = (old.postPatch or "") + ''
+            substituteInPlace "$cargoDepsCopy"/source-registry-0/rom-*/src/monitor.rs \
+              --replace-fail 'if self.reported_unsupported.contains(&record) {' \
+                'if matches!(record.kind, Some(10113 | 10114)) || self.reported_unsupported.contains(&record) {'
+          '';
+        })
+      else
+        prev.nh;
+
     # Launcher spawns BeamNG natively and needs a full FHS lib set (steam-run's lacks CEF deps).
     # Runs from its own XDG_DATA_HOME dir (writes cfg/logs/mods to cwd), under GameMode + MangoHud
     # (neither automatic); the game inherits their LD_PRELOAD/MANGOHUD. Drop when nixpkgs' launcher
