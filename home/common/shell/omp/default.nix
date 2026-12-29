@@ -188,6 +188,9 @@ in
 
   launchd.agents.omp-prune = lib.mkIf meta.isDarwin {
     enable = true;
+    # Shows as "omp-prune", not "sh", in Login Items. Only for scheduled jobs: agents that start at
+    # login can beat the /nix mount.
+    waitForNixStore = false;
     config = {
       ProgramArguments = [ (lib.getExe ompPrune) ];
       # launchd runs a calendar job missed while asleep on wake.

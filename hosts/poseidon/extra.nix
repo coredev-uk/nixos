@@ -55,14 +55,22 @@
   # nix-darwin's nh.clean, nix.gc and nix.optimise need nix.enable, which Determinate disables, and
   # Determinate's own collector only runs when the disk is nearly full and never drops generations.
   # This is nh.clean's daemon on Determinate's nix; `clean all` covers the user profiles too.
+  # A named script rather than `command`, whose /bin/sh wrapper shows as "sh" in Login Items. That
+  # wrapper waits for /nix to mount, which a weekly job doesn't need.
   launchd.daemons.nh-clean = {
     path = [
       "/nix/var/nix/profiles/default/bin"
       "/usr/bin"
       "/bin"
     ];
-    command = "${lib.getExe pkgs.nh} clean all --keep 3 --keep-since 3d --optimise";
     serviceConfig = {
+      ProgramArguments = [
+        (lib.getExe (
+          pkgs.writeShellScriptBin "nh-clean" ''
+            exec ${lib.getExe pkgs.nh} clean all --keep 3 --keep-since 3d --optimise
+          ''
+        ))
+      ];
       StartCalendarInterval = [
         {
           Weekday = 1;

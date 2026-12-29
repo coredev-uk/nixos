@@ -9,7 +9,8 @@
 let
   shared = import ./shared.nix { inherit theme; };
   cfg = config.programs.vicinae;
-  # HM's copy of the app: stable path, so macOS keeps the Accessibility (TCC) grant across updates.
+  # HM's copy of the app, at a stable path. It is ad-hoc signed, so an update that changes the binary
+  # voids its privacy grants (Accessibility, Input Monitoring): remove and re-add it there.
   darwinApp = "${config.home.homeDirectory}/Applications/Home Manager Apps/Vicinae.app";
 in
 lib.mkMerge [
