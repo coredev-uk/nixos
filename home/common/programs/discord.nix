@@ -1,5 +1,6 @@
 {
   inputs,
+  meta,
   pkgs,
   theme,
   ...
@@ -163,9 +164,13 @@ in
       # Discord's native Rust client, beside the Electron one, unmodded: Vencord and Quick CSS don't
       # load in it. Stable, the channel Nitro early access ships; a build expires two weeks after
       # release, so it lives on the nightly flake update moving nixcord, which tracks Discord's.
+      # PTB on macOS, where both clients' stable builds are com.hnc.Discord to Launch Services.
       phoenix = {
         enable = true;
-        package = inputs.nixcord.packages.${pkgs.stdenv.hostPlatform.system}.discord-phoenix-stable;
+        package =
+          inputs.nixcord.packages.${pkgs.stdenv.hostPlatform.system}.${
+            if meta.isDarwin then "discord-phoenix-ptb" else "discord-phoenix-stable"
+          };
       };
     };
 
