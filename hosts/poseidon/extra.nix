@@ -40,7 +40,7 @@
   networking = {
     hostName = meta.hostname;
     localHostName = meta.hostname;
-    computerName = meta.hostname;
+    computerName = "Paul's MacBook Pro";
     applicationFirewall.enable = true;
   };
 
