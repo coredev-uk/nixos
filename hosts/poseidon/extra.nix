@@ -185,13 +185,18 @@
     };
 
     casks = [
+      "adobe-acrobat-reader"
       "discord"
       "proton-mail"
       "protonvpn"
       "proton-drive"
       "proton-pass"
       "mediamate"
+      # Word, Excel, PowerPoint, Outlook and OneNote; the cask skips the updater and OneDrive.
+      "microsoft-office"
+      "microsoft-auto-update"
       "microsoft-teams"
+      "onedrive"
       # Standalone variant; two tailscaleds (with services.tailscale) fight over tunnel and DNS.
       "tailscale-app"
     ];
