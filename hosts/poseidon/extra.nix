@@ -122,7 +122,7 @@
           "/System/Applications/TV.app"
           "/System/Applications/Music.app"
           "/Applications/Infuse.app"
-          (hmApp "Discord Phoenix")
+          "/Applications/Discord.app"
           (hmApp "Paseo")
         ];
       persistent-others = [
@@ -185,6 +185,7 @@
     };
 
     casks = [
+      "discord"
       "proton-mail"
       "protonvpn"
       "proton-drive"

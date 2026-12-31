@@ -151,21 +151,21 @@ in
     inputs.nixcord.homeModules.nixcord
   ];
 
+  # macOS has Discord's own app, a cask (hosts/poseidon/extra.nix): Phoenix there is switched on in
+  # its settings and loads no Vencord, and the app updates itself before a build expires.
   programs.nixcord = {
-    enable = true;
+    enable = !meta.isDarwin;
 
     discord = {
-      # Not on macOS, where Phoenix is the only client: both stable builds are com.hnc.Discord to
-      # Launch Services.
       electron = {
-        enable = !meta.isDarwin;
+        enable = true;
         clientMod = "vencord";
         krisp.enable = true;
       };
 
-      # Discord's native Rust client, unmodded: Vencord and Quick CSS don't load in it. Stable, the
-      # channel Nitro early access ships; a build expires two weeks after release, so it lives on the
-      # nightly flake update moving nixcord, which tracks Discord's.
+      # Discord's native Rust client, beside the Electron one, unmodded: Vencord and Quick CSS don't
+      # load in it. Stable, the channel Nitro early access ships; a build expires two weeks after
+      # release, so it lives on the nightly flake update moving nixcord, which tracks Discord's.
       phoenix = {
         enable = true;
         package = inputs.nixcord.packages.${pkgs.stdenv.hostPlatform.system}.discord-phoenix-stable;
