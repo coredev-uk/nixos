@@ -49,6 +49,7 @@ let
         scout = "anthropic/claude-sonnet-5-6";
         reviewer = "@slow";
         security-reviewer = "anthropic/claude-opus-5-6:high";
+        decision-analyst = "anthropic/claude-fable-5-2:high";
       };
     };
     # Read from the store.
@@ -163,6 +164,10 @@ in
     omp
     ompPrune
   ];
+
+  # Global task agents; a project's .omp/agents/<name>.md wins over the same name here. Models are
+  # in task.agentModelOverrides above.
+  home.file.".omp/agent/agents/decision-analyst.md".source = ./agents/decision-analyst.md;
 
   systemd.user = lib.mkIf (!meta.isDarwin) {
     services.omp-prune = {
