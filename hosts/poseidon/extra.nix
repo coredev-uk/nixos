@@ -122,7 +122,7 @@
           "/System/Applications/TV.app"
           "/System/Applications/Music.app"
           "/Applications/Infuse.app"
-          (hmApp "Discord")
+          (hmApp "Discord Phoenix")
           (hmApp "Paseo")
         ];
       persistent-others = [
